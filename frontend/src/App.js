@@ -23,8 +23,11 @@ import AdminDashboard from "./AdminDash/AdminDashboard";
 import MechDashboard from "./MechDash/MechDashboard";
 
 import Login from "./Register/Login";
+
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
+import "leaflet/dist/leaflet.css";
+
 
 
 
