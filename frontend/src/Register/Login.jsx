@@ -16,27 +16,62 @@ export default function AdminLogin() {
   
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await axios.post(`${API_BASE}/Register/login/`, form);
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   try {
+  //     const res = await axios.post(`${API_BASE}/Register/login/`, form);
 
-      localStorage.setItem("access", res.data.access);
-      localStorage.setItem("refresh", res.data.refresh);
-      localStorage.setItem("role", res.data.role);
+  //     localStorage.setItem("access", res.data.access);
+  //     localStorage.setItem("refresh", res.data.refresh);
+  //     localStorage.setItem("role", res.data.role);
 
-      if (res.data.role === "admin") {
-        navigate("/admin/dashboard");
-      } else if (res.data.role === "mechanic") {
-        navigate("/mechanic/dashboard");
-      } else {
-        navigate("/user/dashboard");
-      }
+  //     if (res.data.role === "admin") {
+  //       navigate("/admin/dashboard");
+  //     } else if (res.data.role === "mechanic") {
+  //       navigate("/mechanic/dashboard");
+  //     } else {
+  //       navigate("/user/dashboard");
+  //     }
+ 
+  //   } catch (err) {
+  //     alert(err.response?.data?.detail || "Login failed");
+  //   }
+  // };
 
-    } catch (err) {
-      alert(err.response?.data?.detail || "Login failed");
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    const res = await axios.post(`${API_BASE}/Register/login/`, form);
+
+    // after receiving res from server
+    localStorage.setItem("access", res.data.access);
+    localStorage.setItem("refresh", res.data.refresh);
+    localStorage.setItem("role", res.data.role);
+
+    // store user info
+    localStorage.setItem("user", JSON.stringify(res.data.user));
+    localStorage.setItem("username", res.data.user.username);
+    localStorage.setItem("email", res.data.user.email);
+
+    // add this (adjust path to actual response)
+    if (res.data.role === "mechanic") {
+      localStorage.setItem("mechanic_status", res.data.mechanic_status || res.data.user?.mechanic_profile?.status || "PENDING_LOCATION");
     }
-  };
+
+    if (res.data.role === "admin") {
+      navigate("/admin/dashboard");
+    } else if (res.data.role === "mechanic") {
+      navigate("/mechanic/dashboard");
+    } else {
+      navigate("/user/dashboard");
+    }
+
+  } catch (err) {
+    alert(err.response?.data?.detail || "Login failed");
+  }
+};
+
 
   return (
     <div className="container py-5">

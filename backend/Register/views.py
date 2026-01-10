@@ -41,9 +41,25 @@ class LoginView(APIView):
 
         refresh = RefreshToken.for_user(user)
 
+        # include mechanic status when applicable so frontend can route correctly
+        mechanic_status = None
+        if role == 'mechanic':
+            from RequestHelp.models import MechanicProfile
+            try:
+                profile = MechanicProfile.objects.get(user=user)
+                mechanic_status = profile.status
+            except MechanicProfile.DoesNotExist:
+                mechanic_status = None
+
         return Response({
             "refresh": str(refresh),
             "access": str(refresh.access_token),
-            "role": role
+            "role": role,
+            "mechanic_status": mechanic_status,
+            "user":{
+                "id":user.id,
+                "username":user.username,
+                "email":user.email,
+            }
         }, status=status.HTTP_200_OK)
     
