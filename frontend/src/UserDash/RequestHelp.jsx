@@ -1,332 +1,240 @@
-// import { useState } from "react";
-// import UserMap from "./UserMap";
-// import { useNavigate } from "react-router-dom";
-// import axios from "axios";
-
-// export default function RequestHelp(){
-//    const [location, setLocation] = useState({
-//        lat: 40.7128,
-//        lng: -74.006,
-//      });
-   
-//      const getCurrentLocation = () => {
-//        if (!navigator.geolocation) {
-//          alert("Geolocation not supported");
-//          return;
-//        }
-   
-//        navigator.geolocation.getCurrentPosition(
-//          (position) => {
-//            setLocation({
-//              lat: position.coords.latitude,
-//              lng: position.coords.longitude,
-//            });
-//          },
-//          () => {
-//            alert("Location permission denied");
-//          }
-//        );
-//      };
-
-//      const API_BASE = `http://127.0.0.1:8000`;
-//      const navigate = useNavigate();
-   
-//    //   const handleSubmit = (e) => {
-//    //     e.preventDefault();
-//    //     // TODO: integrate with backend to submit the request
-//    //     alert("Request submitted");
-//    //   };
-//   //  const handleSubmit = (e) => {
-//   //    e.preventDefault();
-   
-//   //    const payload = {
-//   //      latitude: location.lat,
-//   //      longitude: location.lng,
-//   //      vehicle_type: e.target.vehicle.value,
-//   //      problem: e.target.problem.value,
-   
-//   //      // 👇 newly added
-//   //      contact_number: e.target.contact.value,
-//   //      user_name: localStorage.getItem("username"),
-//   //      email: localStorage.getItem("email"),
-//   //    };
-   
-//   //    console.log("Send this to backend:", payload);
-   
-//   //    // axios.post("/api/breakdown/", payload)
-//   //  };
-   
-// // const handleSubmit = async (e) => {
-// //   e.preventDefault();
-
-// //   const payload = {
-// //     latitude: location.lat,
-// //     longitude: location.lng,
-// //     vehicle_type: e.target.vehicle.value,
-// //     problem: e.target.problem.value,
-// //     contact_number: e.target.contact.value,
-// //   };
-
-// //   await axios.post(
-// //     `${API_BASE}/Requesthelp/breakdown/create/`,
-// //     payload,
-// //     {
-// //       headers: {
-// //         Authorization: `Bearer ${localStorage.getItem("access")}`,
-// //       },
-// //     }
-// //   );
-// // };
-
-// const handleSubmit = async (e) => {
-//   e.preventDefault();
-
-//   const payload = {
-//     latitude: location.lat,
-//     longitude: location.lng,
-//     vehicle_type: e.target.vehicle.value,
-//     problem: e.target.problem.value,
-//     contact_number: e.target.contact.value,
-//   };
-
-//   try {
-//     const response = await fetch(
-//       `${API_BASE}/Requesthelp/breakdown/create/`,
-//       {
-//         method: "POST",
-//         headers: {
-//           "Content-Type": "application/json",
-//           "Authorization": `Bearer ${localStorage.getItem("access")}`,
-//         },
-//         body: JSON.stringify(payload),
-//       }
-//     );
-
-//     if (!response.ok) {
-//       const errData = await response.json();
-//       throw new Error(errData.detail || "Request failed");
-//     }
-
-//     const data = await response.json();
-//     console.log("Breakdown created:", data);
-//     alert("BreakDown Created");
-//     navigate("/user/dashboard/myrequest");
-    
-
-//   } catch (error) {
-//     console.error("Error:", error.message);
-//   }
-// };
-
-
-   
-//      return (
-//        <div style={{ display: "flex", gap: "20px", padding: "20px" }}>
-         
-//          {/* MAP SECTION */}
-//          <div style={{ flex: 2 }}>
-//            <UserMap lat={location.lat} lng={location.lng} />
-//          </div>
-   
-//          {/* RIGHT PANEL */}
-//           <form
-//        onSubmit={handleSubmit}
-//        style={{
-//          flex: 1,
-//          background: "#fff",
-//          padding: "20px",
-//          borderRadius: "12px",
-//          boxShadow: "0 0 10px rgba(0,0,0,0.1)",
-//        }}
-//      >
-//            <h2>Request Assistance</h2>
-//            <p>Help is just a few clicks away</p>
-   
-//            <label>Your Location</label>
-//            <div style={{ display: "flex", gap: "10px" }}>
-//              <input
-//                type="text"
-//                value={`${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}`}
-//                readOnly
-//                style={{ flex: 1, padding: "8px" }}
-//              />
-//              <button type="button" onClick={getCurrentLocation}>📍</button>
-//            </div>
-   
-//            <br />
-   
-//            <label>Vehicle Type</label>
-//            <select name="vehicle" style={{ width: "100%", padding: "8px" }}>
-//              <option>Select vehicle type</option>
-//              <option>Bike</option>
-//              <option>Car</option>
-//              <option>Truck</option>
-//            </select>
-   
-//            <br /><br />
-   
-//            <label>Describe the Problem</label>
-//            <textarea name="problem"
-//              placeholder="e.g., Flat tire, battery dead..."
-//              style={{ width: "100%", padding: "8px" }}
-//            />
-   
-//            <br /><br />
-//            <label>Contact Number</label>
-//                <input
-//                type="tel"
-//                name="contact"
-//                placeholder="Enter contact number"
-//                required
-//                style={{ width: "100%", padding: "8px" }}
-//                />
-   
-//                <br /><br />
-   
-   
-//            <button
-//              style={{
-//                width: "100%",
-//                padding: "12px",
-//                background: "#f59e0b",
-//                color: "#fff",
-//                border: "none",
-//                borderRadius: "8px",
-//                fontSize: "16px",
-//                cursor: "pointer",
-//              }}
-//             type="submit">
-//              Find Nearby Mechanics
-//            </button>
-//          </form>
-//        </div>
-       
-//      );
-   
-// }
-
-import { useState } from "react";
+import { useState, useRef ,useEffect} from "react";
 import UserMap from "./UserMap";
 import { useNavigate } from "react-router-dom";
-import { useRef } from "react";
+
 export default function RequestHelp() {
-  // const [location, setLocation] = useState({
-  //   lat: null,
-  //   lng: null,
-  // });
   const DEFAULT_LOCATION = {
-  lat: 20.5937,
-  lng: 78.9629,
-};
+    lat: 20.5937,
+    lng: 78.9629,
+  };
 
-const [location, setLocation] = useState(DEFAULT_LOCATION);
-
-
+  const [location, setLocation] = useState(DEFAULT_LOCATION);
   const [mechanics, setMechanics] = useState([]);
+  const [breakdownId, setBreakdownId] = useState(null);
+
   const [loading, setLoading] = useState(false);
 
   const [searchText, setSearchText] = useState("");
   const [suggestions, setSuggestions] = useState([]);
-  
-  const debounceRef = useRef(null);
   const [searching, setSearching] = useState(false);
 
+  // 🔥 controls right panel content
+  const [showMechanicDetails, setShowMechanicDetails] = useState(false);
 
-const fetchLocationsDebounced = (query) => {
-  if (debounceRef.current) {
-    clearTimeout(debounceRef.current);
-  }
-
-  debounceRef.current = setTimeout(() => {
-    fetchLocations(query);
-  }, 700); // 700ms delay (safe for Nominatim)
-};
-
+  const debounceRef = useRef(null);
   const API_BASE = "http://127.0.0.1:8000";
   const navigate = useNavigate();
-  
-  // 📍 Get GPS location
-  const getCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      alert("Geolocation not supported");
-      return;
-    }
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        });
+  const [activeRequest, setActiveRequest] = useState(null);
+
+  const openChat = (id) => navigate(`/user/dashboard/chat/${id}`);
+ 
+   const cancelRequest = async (id) => {
+    await fetch(`${API_BASE}/Requesthelp/cancel-request/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("access")}`,
       },
+      body: JSON.stringify({ breakdown_id: id }),
+    });
+
+    setActiveRequest(null);
+    setShowMechanicDetails(false);
+  };
+
+// useEffect(() => {
+//   fetch("http://127.0.0.1:8000/Requesthelp/user/active-request/", {
+//     headers: {
+//       Authorization: `Bearer ${localStorage.getItem("access")}`,
+//     },
+//   })
+//     .then((res) => res.json())
+//     .then((data) => {
+//       if (data.has_request) {
+//         setActiveRequest(data);
+//       } else {
+//         setActiveRequest(null);
+//       }
+//     });
+// }, []);
+
+useEffect(() => {
+  fetch("http://127.0.0.1:8000/Requesthelp/user/active-request/", {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem("access")}`,
+    },
+  })
+    .then((res) => {
+      if (!res.ok) throw new Error();
+      return res.json();
+    })
+    .then((data) => {
+      if (data.has_request) {
+        setActiveRequest(data);
+        setShowMechanicDetails(false); // 🔥 important
+      } else {
+        setActiveRequest(null);
+      }
+    })
+    .catch(() => setActiveRequest(null));
+}, []);
+
+  const getCurrentLocation = () => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        setLocation({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        }),
       () => alert("Location permission denied")
     );
   };
 
-  const fetchLocations = async (query) => {
-  if (query.length < 3) {
-    setSuggestions([]);
-    return;
-  }
+  const fetchLocationsDebounced = (query) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => fetchLocations(query), 700);
+  };
 
-  try {
+  const fetchLocations = async (query) => {
+    if (query.length < 3) return setSuggestions([]);
     setSearching(true);
+
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${query}`,
-      {
-        headers: {
-          "User-Agent": "vehicle-breakdown-system/1.0 (vigneswarponnada2@gmail.com)",
-        },
-      }
-      
+      `https://nominatim.openstreetmap.org/search?format=json&q=${query}`
     );
-    
     const data = await res.json();
     setSuggestions(data);
     setSearching(false);
-  } catch (err) {
-    console.error("Nominatim error:", err);
+  };
+
+  // 🔍 Fetch nearby mechanics
+  // const fetchNearbyMechanics = async () => {
+  //   setLoading(true);
+  //   try {
+  //     const res = await fetch(
+  //       `${API_BASE}/Requesthelp/nearby-mechanics/?lat=${location.lat}&lng=${location.lng}`,
+  //       {
+  //         headers: {
+  //           Authorization: `Bearer ${localStorage.getItem("access")}`,
+  //         },
+  //       }
+  //     );
+
+  //     const data = await res.json();
+  //     setMechanics(data);
+  //     setShowMechanicDetails(true); // 🔥 replace form
+  //   } catch {
+  //     alert("Failed to fetch mechanics");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  const fetchNearbyMechanics = async () => {
+  setLoading(true);
+  try {
+    const res = await fetch(
+      `${API_BASE}/Requesthelp/nearby-mechanics/?lat=${location.lat}&lng=${location.lng}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+      }
+    );
+
+    const data = await res.json();
+
+    // 🔥 ADD THIS: enrich mechanics with ETA + distance
+    const enrichedMechanics = await enrichMechanics(data, location);
+
+    setMechanics(enrichedMechanics);
+    setShowMechanicDetails(true); // replace form
+  } catch (error) {
+    console.error(error);
+    alert("Failed to fetch mechanics");
+  } finally {
+    setLoading(false);
   }
 };
 
 
-  // 🔍 Fetch nearby mechanics
-  const fetchNearbyMechanics = async () => {
-    if (!location.lat || !location.lng) {
-      alert("Enable location first");
-      return;
-    }
+  async function getRouteInfo(user, mech) {
+  const url = `https://router.project-osrm.org/route/v1/driving/${user.lng},${user.lat};${mech.longitude},${mech.latitude}?overview=false`;
 
-    setLoading(true);
+  const res = await fetch(url);
+  const data = await res.json();
 
-    try {
-      const res = await fetch(
-        `${API_BASE}/Requesthelp/nearby-mechanics/?lat=${location.lat}&lng=${location.lng}`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
-          },
-        }
-      );
+  if (!data.routes?.length) return null;
 
-      const data = await res.json();
-      setMechanics(data);
-    } catch (err) {
-      console.error(err);
-      alert("Failed to fetch mechanics");
-    } finally {
-      setLoading(false);
-    }
+  return {
+    distanceKm: (data.routes[0].distance / 1000).toFixed(1),
+    etaMin: Math.ceil(data.routes[0].duration / 60),
   };
+}
 
-  // 🚗 Create breakdown request
+const enrichMechanics = async (mechs, userLocation) => {
+  const enriched = await Promise.all(
+    mechs.map(async (m) => {
+      const route = await getRouteInfo(userLocation, m);
+      return {
+        ...m,
+        distance: route?.distanceKm,
+        eta: route?.etaMin,
+      };
+    })
+  );
+  return enriched;
+};
+
+const assignMechanic = async (mechanicId) => {
+  if (!breakdownId) {
+    alert("Breakdown not created yet");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/Requesthelp/assign-mechanic/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("access")}`,
+      },
+      body: JSON.stringify({
+        breakdown_id: breakdownId,
+        mechanic_id: mechanicId,
+      }),
+    });
+
+    if (!res.ok) throw new Error();
+
+    // Refresh active request so UI updates immediately
+    try {
+      const arRes = await fetch(`${API_BASE}/Requesthelp/user/active-request/`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("access")}` },
+      });
+      if (arRes.ok) {
+        const arData = await arRes.json();
+        if (arData.has_request) {
+          setActiveRequest(arData);
+          setShowMechanicDetails(false);
+        }
+      }
+    } catch (e) {
+      console.error("Failed to refresh active request", e);
+    }
+
+    alert("Request sent to mechanic 🚗🔧");
+  } catch (err) {
+    console.error(err);
+    alert("Failed to assign mechanic");
+  }
+};
+
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!location.lat || !location.lng) {
-      alert("Enable location first");
-      return;
-    }
 
     const payload = {
       latitude: location.lat,
@@ -337,152 +245,211 @@ const fetchLocationsDebounced = (query) => {
     };
 
     try {
-      const response = await fetch(
-        `${API_BASE}/Requesthelp/breakdown/create/`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("access")}`,
-          },
-          body: JSON.stringify(payload),
-        }
-      );
-
-      if (!response.ok) throw new Error("Request failed");
-
-      alert("Breakdown request created");
-      navigate("/user/dashboard/myrequest");
-    } catch (error) {
-      console.error(error);
+      const res = await fetch(`${API_BASE}/Requesthelp/breakdown/create/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      setBreakdownId(data.id); 
+      fetchNearbyMechanics();
+    } catch {
       alert("Error creating request");
     }
   };
 
-  // return (
-  //   <div style={{ display: "flex", gap: "20px", padding: "20px" }}>
-  //     {/* MAP */}
-  //     <div style={{ flex: 2 }}>
-  //       {location.lat && (
-  //         <UserMap
-  //           lat={location.lat}
-  //           lng={location.lng}
-  //           mechanics={mechanics}
-  //         />
-  //       )}
-  //     </div>
+//   return (
+//     <div style={{ display: "flex", gap: "20px", padding: "20px" }}>
+//       {/* 🗺️ MAP (never unmounted) */}
+//       <div style={{ flex: 2 }}>
+//         <UserMap
+//           lat={location.lat}
+//           lng={location.lng}
+//           mechanics={mechanics}
+//           onLocationSelect={(coords) => setLocation(coords)}
+//         />
+//       </div>
 
-  //     {/* FORM */}
-  //     <form
-  //       onSubmit={handleSubmit}
-  //       style={{
-  //         flex: 1,
-  //         background: "#fff",
-  //         padding: "20px",
-  //         borderRadius: "12px",
-  //         boxShadow: "0 0 10px rgba(0,0,0,0.1)",
-  //       }}
-  //     >
-  //       <h2>Request Assistance</h2>
+//       {/* 👉 RIGHT PANEL */}
+//       <div
+//         style={{
+//           flex: 1,
+//           background: "#fff",
+//           padding: "20px",
+//           borderRadius: "12px",
+//           boxShadow: "0 0 10px rgba(0,0,0,0.1)",
+//         }}
+//       >
+//         {!showMechanicDetails ? (
+//           /* ================= FORM ================= */
+//           <form onSubmit={handleSubmit}>
+//             <h2>Request Assistance</h2>
 
-  //       <label>Your Location</label>
-  //       <div style={{ display: "flex", gap: "10px" }}>
-  //         <input
-  //           type="text"
-  //           value={
-  //             location.lat
-  //               ? `${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}`
-  //               : ""
-  //           }
-  //           readOnly
-  //           style={{ flex: 1, padding: "8px" }}
-  //         />
-  //         <button type="button" onClick={getCurrentLocation}>
-  //           📍
-  //         </button>
-  //       </div>
+//             <label>Location</label>
+//             <div style={{ display: "flex", gap: "10px" }}>
+//               <input
+//                 readOnly
+//                 value={`${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}`}
+//                 style={{ flex: 1, padding: "8px" }}
+//               />
+//               <button type="button" onClick={getCurrentLocation}>
+//                 📍
+//               </button>
+//             </div>
 
-  //       <br />
+//             <br />
 
-  //       <button
-  //         type="button"
-  //         onClick={fetchNearbyMechanics}
-  //         disabled={loading}
-  //         style={{
-  //           width: "100%",
-  //           padding: "10px",
-  //           background: "#2563eb",
-  //           color: "#fff",
-  //           border: "none",
-  //           borderRadius: "8px",
-  //         }}
-  //       >
-  //         {loading ? "Searching..." : "Show Nearby Mechanics"}
-  //       </button>
+//             <label>Search Location</label>
+//             <input
+//               value={searchText}
+//               onChange={(e) => {
+//                 setSearchText(e.target.value);
+//                 fetchLocationsDebounced(e.target.value);
+//               }}
+//               style={{ width: "100%", padding: "8px" }}
+//             />
 
-  //       <br /><br />
+//             {suggestions.map((p) => (
+//               <div
+//                 key={p.place_id}
+//                 onClick={() => {
+//                   setLocation({ lat: +p.lat, lng: +p.lon });
+//                   setSearchText(p.display_name);
+//                   setSuggestions([]);
+//                 }}
+//                 style={{ padding: "6px", cursor: "pointer" }}
+//               >
+//                 {p.display_name}
+//               </div>
+//             ))}
 
-  //       <label>Vehicle Type</label>
-  //       <select name="vehicle" required style={{ width: "100%", padding: "8px" }}>
-  //         <option value="">Select vehicle type</option>
-  //         <option>Bike</option>
-  //         <option>Car</option>
-  //         <option>Truck</option>
-  //       </select>
+//             <br />
 
-  //       <br /><br />
+//             <label>Vehicle Type</label>
+//             <select name="vehicle" required style={{ width: "100%" }}>
+//               <option value="">Select</option>
+//               <option>Bike</option>
+//               <option>Car</option>
+//               <option>Truck</option>
+//             </select>
 
-  //       <label>Problem</label>
-  //       <textarea
-  //         name="problem"
-  //         required
-  //         style={{ width: "100%", padding: "8px" }}
-  //       />
+//             <br /><br />
 
-  //       <br /><br />
+//             <label>Problem</label>
+//             <textarea name="problem" required />
 
-  //       <label>Contact Number</label>
-  //       <input
-  //         type="tel"
-  //         name="contact"
-  //         required
-  //         style={{ width: "100%", padding: "8px" }}
-  //       />
+//             <br /><br />
 
-  //       <br /><br />
+//             <label>Contact</label>
+//             <input name="contact" required />
 
-  //       <button
-  //         type="submit"
-  //         style={{
-  //           width: "100%",
-  //           padding: "12px",
-  //           background: "#f59e0b",
-  //           color: "#fff",
-  //           border: "none",
-  //           borderRadius: "8px",
-  //           fontSize: "16px",
-  //         }}
-  //       >
-  //         Request Help
-  //       </button>
-  //     </form>
-  //   </div>
-  // );
+//             <br /><br />
+
+//             <button
+//               type="submit"
+//               style={{
+//                 width: "100%",
+//                 padding: "12px",
+//                 background: "#f59e0b",
+//                 color: "#fff",
+//                 borderRadius: "8px",
+//               }}
+//             >
+//               Show Nearby Mechanics
+//             </button>
+//           </form>
+//         ) : (
+//           /* ================= DETAILS ================= */
+//           <>
+//             <h3>Nearby Mechanics</h3>
+
+//             {mechanics.length === 0 && <p>No mechanics found</p>}
+
+//             {mechanics.map((m) => (
+//               <div
+//                 key={m.id}
+//                 style={{
+//                   padding: "12px",
+//                   marginTop: "10px",
+//                   borderRadius: "10px",
+//                   boxShadow: "0 0 6px rgba(0,0,0,0.1)",
+//                 }}
+//               >
+//                 <strong>{m.shop_name}</strong>
+//                 <p>📍 {m.distance} km</p>
+//                 <p>⏱ ETA: {m.eta} min</p>
+//                 <p>{m.address}</p>
+//                 <p>📞 {m.phone}</p>
+//                 <button
+//                   onClick={() => assignMechanic(m.id)}
+//                   style={{
+//                     width: "100%",
+//                     marginTop: "10px",
+//                     padding: "10px",
+//                     background: "#16a34a",
+//                     color: "#fff",
+//                     border: "none",
+//                     borderRadius: "6px",
+//                     cursor: "pointer",
+//                   }}
+//                 >
+//                   Send Request
+//                 </button>
+
+//               </div>
+//             ))}
+//           </>
+//         )}
+//         {activeRequest && activeRequest.status === "accepted" && (
+//   <div className="help-card">
+//     <h3>Help is on the way!</h3>
+//     <p>Your request has been accepted</p>
+
+//     <div>
+//       <b>Your Mechanic</b>
+//       <p>{activeRequest.mechanic.shop_name}</p>
+//     </div>
+
+//     <div style={{ display: "flex", gap: "10px" }}>
+//       <a href={`tel:${activeRequest.mechanic.phone}`}>
+//         <button>Call</button>
+//       </a>
+
+//       <button onClick={() => openChat(activeRequest.breakdown_id)}>
+//         Chat
+//       </button>
+//     </div>
+
+//     <button
+//       style={{ background: "red", color: "#fff" }}
+//       onClick={() => cancelRequest(activeRequest.breakdown_id)}
+//     >
+//       Cancel Request
+//     </button>
+//   </div>
+// )}
+
+//       </div>
+//     </div>
+//   );
 
   return (
   <div style={{ display: "flex", gap: "20px", padding: "20px" }}>
-    {/* MAP SECTION */}
+    {/* 🗺️ MAP (never unmounted) */}
     <div style={{ flex: 2 }}>
       <UserMap
         lat={location.lat}
         lng={location.lng}
         mechanics={mechanics}
+        onLocationSelect={(coords) => setLocation(coords)}
       />
     </div>
 
-    {/* FORM SECTION */}
-    <form
-      onSubmit={handleSubmit}
+    {/* 👉 RIGHT PANEL */}
+    <div
       style={{
         flex: 1,
         background: "#fff",
@@ -491,148 +458,197 @@ const fetchLocationsDebounced = (query) => {
         boxShadow: "0 0 10px rgba(0,0,0,0.1)",
       }}
     >
-      <h2>Request Assistance</h2>
-      <p>Auto detect or manually enter your location</p>
+      {/* ================= ACTIVE REQUEST CARD ================= */}
+      {activeRequest ? (
+        activeRequest.status === "accepted" ? (
+          <div className="help-card">
+            <h3>Help is on the way!</h3>
+            <p>Your request has been accepted</p>
 
-      {/* AUTO DETECT LOCATION */}
-      <label>Your Location (Auto Detect)</label>
-      <div style={{ display: "flex", gap: "10px" }}>
-        <input
-          type="text"
-          value={`${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}`}
-          readOnly
-          style={{ flex: 1, padding: "8px" }}
-        />
-        <button type="button" onClick={getCurrentLocation}>
-          📍
-        </button>
-      </div>
+            <div>
+              <b>Your Mechanic</b>
+              <p>{activeRequest.mechanic ? activeRequest.mechanic.shop_name : "Details pending"}</p>
+            </div>
 
-      <br />
+            <div style={{ display: "flex", gap: "10px" }}>
+              {activeRequest.mechanic && activeRequest.mechanic.phone && (
+                <a href={`tel:${activeRequest.mechanic.phone}`}>
+                  <button>Call</button>
+                </a>
+              )}
 
-      {/* MANUAL LOCATION SEARCH */}
-      <label>Enter Location Manually</label>
-      <input
-        type="text"
-        placeholder="Type area, city, landmark..."
-        value={searchText}
-        onChange={(e) => {
-  setSearchText(e.target.value);
-  fetchLocationsDebounced(e.target.value);
-}}
-        style={{ width: "100%", padding: "8px" }}
-      />
-      {searching && <small>Searching locations…</small>}
+              <button onClick={() => activeRequest?.breakdown_id ? navigate(`/user/dashboard/chat/${activeRequest.breakdown_id}`) : alert('No active breakdown yet')} disabled={!activeRequest.mechanic}>
+                Chat
+              </button>
+            </div>
 
-      {/* LOCATION SUGGESTIONS */}
-      {suggestions.length > 0 && (
-        <div
-          style={{
-            border: "1px solid #ccc",
-            borderRadius: "6px",
-            maxHeight: "150px",
-            overflowY: "auto",
-            background: "#fff",
-            marginTop: "4px",
-          }}
-        >
-          {suggestions.map((place) => (
+            <button
+              style={{ background: "red", color: "#fff" }}
+              onClick={() => cancelRequest(activeRequest.breakdown_id)}
+            >
+              Cancel Request
+            </button>
+          </div>
+        ) : activeRequest.status === "assigned" ? (
+          <div className="help-card">
+            <h3>Mechanic assigned</h3>
+            <p>
+              Your request has been assigned{activeRequest.mechanic ? ` to ${activeRequest.mechanic.shop_name}` : ""} — waiting for acceptance
+            </p>
+
+            {activeRequest.mechanic && (
+              <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
+                {activeRequest.mechanic.phone && (
+                  <a href={`tel:${activeRequest.mechanic.phone}`}>
+                    <button>Call</button>
+                  </a>
+                )}
+                <button onClick={() => activeRequest?.breakdown_id ? navigate(`/user/dashboard/chat/${activeRequest.breakdown_id}`) : alert('No active breakdown yet')}>Chat</button>
+              </div>
+            )}
+
+            <button
+              style={{ background: "red", color: "#fff", marginTop: "10px" }}
+              onClick={() => cancelRequest(activeRequest.breakdown_id)}
+            >
+              Cancel Request
+            </button>
+          </div>
+        ) : activeRequest.status === "pending" ? (
+          <div className="help-card">
+            <h3>Request pending</h3>
+            <p>Waiting for a mechanic to accept your request</p>
+
+            <button
+              style={{ background: "red", color: "#fff" }}
+              onClick={() => cancelRequest(activeRequest.breakdown_id)}
+            >
+              Cancel Request
+            </button>
+          </div>
+        ) : (
+          null
+        )
+      ) : !showMechanicDetails ? (
+        /* ================= FORM ================= */
+        <form onSubmit={handleSubmit}>
+          <h2>Request Assistance</h2>
+
+          <label>Location</label>
+          <div style={{ display: "flex", gap: "10px" }}>
+            <input
+              readOnly
+              value={`${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}`}
+              style={{ flex: 1, padding: "8px" }}
+            />
+            <button type="button" onClick={getCurrentLocation}>
+              📍
+            </button>
+          </div>
+
+          <br />
+
+          <label>Search Location</label>
+          <input
+            value={searchText}
+            onChange={(e) => {
+              setSearchText(e.target.value);
+              fetchLocationsDebounced(e.target.value);
+            }}
+            style={{ width: "100%", padding: "8px" }}
+          />
+
+          {suggestions.map((p) => (
             <div
-              key={place.place_id}
+              key={p.place_id}
               onClick={() => {
-                setLocation({
-                  lat: parseFloat(place.lat),
-                  lng: parseFloat(place.lon),
-                });
-                setSearchText(place.display_name);
+                setLocation({ lat: +p.lat, lng: +p.lon });
+                setSearchText(p.display_name);
                 setSuggestions([]);
               }}
-              style={{
-                padding: "8px",
-                cursor: "pointer",
-                borderBottom: "1px solid #eee",
-              }}
+              style={{ padding: "6px", cursor: "pointer" }}
             >
-              {place.display_name}
+              {p.display_name}
             </div>
           ))}
-        </div>
+
+          <br />
+
+          <label>Vehicle Type</label>
+          <select name="vehicle" required style={{ width: "100%" }}>
+            <option value="">Select</option>
+            <option>Bike</option>
+            <option>Car</option>
+            <option>Truck</option>
+          </select>
+
+          <br /><br />
+
+          <label>Problem</label>
+          <textarea name="problem" required />
+
+          <br /><br />
+
+          <label>Contact</label>
+          <input name="contact" required />
+
+          <br /><br />
+
+          <button
+            type="submit"
+            style={{
+              width: "100%",
+              padding: "12px",
+              background: "#f59e0b",
+              color: "#fff",
+              borderRadius: "8px",
+            }}
+          >
+            Show Nearby Mechanics
+          </button>
+        </form>
+      ) : (
+        /* ================= MECHANICS LIST ================= */
+        <>
+          <h3>Nearby Mechanics</h3>
+
+          {mechanics.length === 0 && <p>No mechanics found</p>}
+
+          {mechanics.map((m) => (
+            <div
+              key={m.id}
+              style={{
+                padding: "12px",
+                marginTop: "10px",
+                borderRadius: "10px",
+                boxShadow: "0 0 6px rgba(0,0,0,0.1)",
+              }}
+            >
+              <strong>{m.shop_name}</strong>
+              <p>📍 {m.distance} km</p>
+              <p>⏱ ETA: {m.eta} min</p>
+              <p>📞 {m.phone}</p>
+
+              <button
+                onClick={() => assignMechanic(m.id)}
+                style={{
+                  width: "100%",
+                  marginTop: "10px",
+                  padding: "10px",
+                  background: "#16a34a",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "6px",
+                  cursor: "pointer",
+                }}
+              >
+                Send Request
+              </button>
+            </div>
+          ))}
+        </>
       )}
-
-      <br />
-
-      {/* SHOW MECHANICS */}
-      <button
-        type="button"
-        onClick={fetchNearbyMechanics}
-        disabled={loading}
-        style={{
-          width: "100%",
-          padding: "10px",
-          background: "#2563eb",
-          color: "#fff",
-          border: "none",
-          borderRadius: "8px",
-        }}
-      >
-        {loading ? "Searching..." : "Show Nearby Mechanics"}
-      </button>
-
-      <br /><br />
-
-      {/* VEHICLE */}
-      <label>Vehicle Type</label>
-      <select
-        name="vehicle"
-        required
-        style={{ width: "100%", padding: "8px" }}
-      >
-        <option value="">Select vehicle type</option>
-        <option>Bike</option>
-        <option>Car</option>
-        <option>Truck</option>
-      </select>
-
-      <br /><br />
-
-      {/* PROBLEM */}
-      <label>Problem</label>
-      <textarea
-        name="problem"
-        required
-        placeholder="Flat tyre, engine issue..."
-        style={{ width: "100%", padding: "8px" }}
-      />
-
-      <br /><br />
-
-      {/* CONTACT */}
-      <label>Contact Number</label>
-      <input
-        type="tel"
-        name="contact"
-        required
-        style={{ width: "100%", padding: "8px" }}
-      />
-
-      <br /><br />
-
-      {/* SUBMIT */}
-      <button
-        type="submit"
-        style={{
-          width: "100%",
-          padding: "12px",
-          background: "#f59e0b",
-          color: "#fff",
-          border: "none",
-          borderRadius: "8px",
-          fontSize: "16px",
-        }}
-      >
-        Request Help
-      </button>
-    </form>
+    </div>
   </div>
 );
 

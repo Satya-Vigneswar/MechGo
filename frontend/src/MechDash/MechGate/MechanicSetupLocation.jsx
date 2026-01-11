@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import UserMap from "../../UserDash/UserMap";
 
 const DEFAULT_LOCATION = {
   latitude: 20.5937,
@@ -182,6 +183,21 @@ const MechanicSetupLocation = () => {
           ))}
         </div>
       )}
+
+      {/* LIVE MAP PREVIEW */}
+      <div style={{ marginTop: 10, marginBottom: 10 }}>
+        <UserMap
+          lat={location.latitude}
+          lng={location.longitude}
+          mechanics={[]}
+          onLocationSelect={(coords) =>
+            setLocation({ latitude: coords.lat, longitude: coords.lng })
+          }
+        />
+        <p style={{ fontSize: "13px", marginTop: 8 }}>
+          <b>Coordinates:</b> {location.latitude.toFixed(6)}, {location.longitude.toFixed(6)}
+        </p>
+      </div>
 
       {location && (
         <p style={{ fontSize: "14px", marginTop: 5 }}>

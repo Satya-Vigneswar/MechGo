@@ -1,18 +1,4 @@
 from django.db import models
-# from django.contrib.auth import get_user_model
-
-# User = get_user_model()
-
-# Create your models here.
-# class BreakdownRequest(models.Model):
-#     user = models.ForeignKey(User, on_delete=models.CASCADE,related_name='breakdown_requests')
-#     email = models.ForeignKey(User,on_delete=models.CASCADE,related_name='email_requests')
-#     latitude = models.FloatField()
-#     longitude = models.FloatField()
-#     contactNumber = models.IntegerField()
-#     status = models.CharField(max_length=20, default="pending")
-#     created_at = models.DateTimeField(auto_now_add=True)
-
 from django.contrib.auth.models import User
 from django.db import models
 
@@ -30,15 +16,23 @@ class BreakdownRequest(models.Model):
     problem = models.TextField()
 
     contact_number = models.CharField(max_length=15)
-
+    STATUS_CHOICES = [
+        ("pending", "Pending"),
+        ("assigned", "Assigned"),
+        ("accepted", "Accepted"),
+        ("rejected", "Rejected"),
+        ("completed", "Completed"),
+    ]
     status = models.CharField(
-        max_length=20,
-        default="pending",
-        choices=[
-            ("pending", "Pending"),
-            ("accepted", "Accepted"),
-            ("completed", "Completed")
-        ]
+        max_length=20, choices=STATUS_CHOICES, default="pending"
+    )
+
+    assigned_mechanic = models.ForeignKey(
+        "MechanicProfile",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assigned_requests",
     )
 
     created_at = models.DateTimeField(auto_now_add=True)

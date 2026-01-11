@@ -1,23 +1,6 @@
 from django.shortcuts import render
-# from .models import BreakdownRequest
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-
-# Create your views here.
-
-# @api_view(['POST'])
-# def create_breakdown(request):
-#     from .models import BreakdownRequest
-#     BreakdownRequest.objects.create(
-#         user=request.user,
-#         email=request.email,
-#         contactNumber=request.data['contactNumber'],
-#         latitude=request.data['latitude'],
-#         longitude=request.data['longitude'],
-#         status = request.data['status']
-#     )
-#     return Response({"message": "Breakdown reported"})
-
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -98,7 +81,10 @@ from .models import BreakdownRequest
 def mechanic_dashboard_map(request):
     mechanic = MechanicProfile.objects.get(user=request.user)
 
-    requests_qs = BreakdownRequest.objects.filter(status='pending')
+    requests_qs = BreakdownRequest.objects.filter(
+        assigned_mechanic=mechanic,
+        status="assigned"
+    )
 
     user_points = []
     for r in requests_qs:
@@ -107,7 +93,8 @@ def mechanic_dashboard_map(request):
             "lat": r.latitude,
             "lng": r.longitude,
             "vehicle": r.vehicle_type,
-            "problem": r.problem
+            "problem": r.problem,
+            "contact": r.contact_number,
         })
 
     return Response({
@@ -117,6 +104,7 @@ def mechanic_dashboard_map(request):
         },
         "requests": user_points
     })
+
 
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -149,3 +137,153 @@ def nearby_mechanics(request):
             })
 
     return Response(nearby)
+
+
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+
+from .models import BreakdownRequest, MechanicProfile
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def assign_mechanic(request):
+    breakdown_id = request.data.get("breakdown_id")
+    mechanic_id = request.data.get("mechanic_id")
+
+    if not breakdown_id or not mechanic_id:
+        return Response(
+            {"detail": "breakdown_id and mechanic_id required"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        breakdown = BreakdownRequest.objects.get(
+            id=breakdown_id, user=request.user
+        )
+    except BreakdownRequest.DoesNotExist:
+        return Response(
+            {"detail": "Breakdown not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    try:
+        mechanic = MechanicProfile.objects.get(id=mechanic_id)
+    except MechanicProfile.DoesNotExist:
+        return Response(
+            {"detail": "Mechanic not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    if breakdown.assigned_mechanic:
+        return Response(
+            {"detail": "Mechanic already assigned"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    breakdown.assigned_mechanic = mechanic
+    breakdown.status = "assigned"  # if you have status field
+    breakdown.save()
+
+    return Response(
+        {"message": "Mechanic assigned successfully"},
+        status=status.HTTP_200_OK,
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def respond_to_request(request):
+    breakdown_id = request.data.get("breakdown_id")
+    action = request.data.get("action")  # "accept", "reject", or "completed"
+
+    if action not in ["accept", "reject", "completed"]:
+        return Response({"detail": "Invalid action"}, status=400)
+
+    try:
+        mechanic = MechanicProfile.objects.get(user=request.user)
+    except MechanicProfile.DoesNotExist:
+        return Response({"detail": "Not a mechanic"}, status=403)
+
+    try:
+        breakdown = BreakdownRequest.objects.get(
+            id=breakdown_id,
+            assigned_mechanic=mechanic
+        )
+    except BreakdownRequest.DoesNotExist:
+        return Response({"detail": "Request not found"}, status=404)
+
+    # Handle state transitions
+    if action in ["accept", "reject"]:
+        if breakdown.status != "assigned":
+            return Response({"detail": "Invalid request state"}, status=400)
+        breakdown.status = "accepted" if action == "accept" else "rejected"
+        breakdown.save()
+        return Response({"message": f"Request {action}ed"})
+
+    # completed
+    if action == "completed":
+        # Only an accepted request can be completed
+        if breakdown.status != "accepted":
+            return Response({"detail": "Only accepted requests can be completed"}, status=400)
+        breakdown.status = "completed"
+        breakdown.save()
+        return Response({"message": "Request completed"})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def mechanic_requests(request):
+    mechanic = MechanicProfile.objects.get(user=request.user)
+
+    requests = BreakdownRequest.objects.filter(
+        assigned_mechanic=mechanic,
+        status__in=["assigned", "accepted"]
+    )
+
+    serializer = BreakdownRequestSerializer(requests, many=True)
+    return Response(serializer.data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def user_active_request(request):
+    breakdown = BreakdownRequest.objects.filter(
+        user=request.user,
+        status__in=["pending", "assigned", "accepted"]
+    ).order_by("-created_at").first()
+
+    if not breakdown:
+        return Response({"has_request": False})
+
+    mechanic = breakdown.assigned_mechanic
+    mechanic_data = None
+    if mechanic:
+        mechanic_data = {"shop_name": mechanic.shop_name, "phone": mechanic.contact_number}
+
+    return Response({
+        "has_request": True,
+        "status": breakdown.status,
+        "breakdown_id": breakdown.id,
+        "vehicle_type": breakdown.vehicle_type,
+        "problem": breakdown.problem,
+        "mechanic": mechanic_data,
+    })
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def cancel_request(request):
+    breakdown_id = request.data.get("breakdown_id")
+
+    breakdown = BreakdownRequest.objects.get(
+        id=breakdown_id,
+        user=request.user
+    )
+
+    breakdown.status = "cancelled"
+    breakdown.save()
+
+    return Response({"message": "Request cancelled"})

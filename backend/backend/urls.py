@@ -21,5 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('Register/',include('Register.urls')),
     path('Requesthelp/',include('RequestHelp.urls')),
-    # path('Messages/',include('Messages.urls')),
+    path('Messages/',include('Messages.urls')),
 ]

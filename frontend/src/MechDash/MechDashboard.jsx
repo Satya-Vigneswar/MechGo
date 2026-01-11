@@ -1,12 +1,3 @@
-
-// export default function MechDashboard(){
-//     return(
-//         <div>
-//             <h1>Mechanic Dashboard</h1>
-//         </div>
-//     )
-// }
-
 import { useEffect, useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 
@@ -15,7 +6,7 @@ import MechanicPendingApproval from './MechGate/MechanicPendingApproval';
 import MechanicSetupLocation from "./MechGate/MechanicSetupLocation";
 import Dashboard from "./Dashboard";
 import JobHistory from "./JobHistory";
-import Messages from "./Messages";
+import Messages from "../UserDash/Messages";
 
 import {fetchWithAuth } from "../services/api";
 import { NavLink } from "react-router-dom";
@@ -179,12 +170,12 @@ export default function MechDashboard() {
       >
         {/* 🔁 Nested routes (content changes here) */}
         <Routes>
-          <Route index element={<MechanicGate />} />
+          <Route path="gate" element={<MechanicGate />} />
           <Route path="pending-approval" element={<MechanicPendingApproval />} />
           <Route path="setup-location" element={<MechanicSetupLocation />} />
-          <Route path="dashboard" element={<Dashboard />} />
+          <Route index element={<Dashboard />} />
           <Route path="jobhistory" element={<JobHistory/>}/>
-          <Route path="messages" element={<Messages/>}/>
+          <Route path="chat/:breakdownId" element={<Messages />} />
         </Routes>
       </main>
     </div>
