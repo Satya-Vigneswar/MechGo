@@ -46,8 +46,8 @@ export default function MechRegister() {
   };
 
   return (
-    <div className="container py-5">
-      <div className="row align-items-center">
+ <div className="container py-5">
+        <div className="row align-items-center">
         {/* Left Side - Image */}
         <div className="col-md-6 text-center mb-4 mb-md-0">
           <img
@@ -58,8 +58,9 @@ export default function MechRegister() {
           />
         </div>
         {/* Right Side - Form */}
-        <div className="col-md-6">
+           <div className="col-md-6">
           <div className="card shadow p-4 border-0">
+            
             <h2 className="text-primary mb-3 fw-bold">Mechanic Register</h2>
             <h4 className="mb-4">Register as Super Admin</h4>
 
@@ -84,9 +85,10 @@ export default function MechRegister() {
               </a>
             </p>
           </div>
+          </div>
         </div>
       </div>
-    </div>
+    
 
   );
 }

@@ -47,7 +47,7 @@ export default function UserRegister() {
   };
 
   return (
-    <div className="container py-5">
+    <div className="container py-6">
       <div className="row align-items-center">
         {/* Left Side - Image */}
         <div className="col-md-6 text-center mb-4 mb-md-0">

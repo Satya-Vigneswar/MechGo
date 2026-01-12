@@ -3,9 +3,13 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 # Create your views here.
 
-@api_view(['Get'])
+@api_view(['GET'])
 def hello_team(request):
     return Response({'message':'Hello team 5'})
+
+@api_view(['GET'])
+def root_view(request):
+    return Response({'message': 'Welcome to MechGo API'})
 
 from . serializers import MechanicSerializer,UserSerializer,LoginSerializer
 from rest_framework import generics

@@ -1,4 +1,3 @@
-// export default function(){
 //     return(
 //         <div>
 //             <h1>Login</h1>
@@ -74,6 +73,7 @@ const handleSubmit = async (e) => {
 
 
   return (
+    <div className="login-container">
     <div className="container py-5">
       <div className="row align-items-center">
         {/* Left Side - Image */}
@@ -107,6 +107,7 @@ const handleSubmit = async (e) => {
         </div>
       </div>
     </div>
+  </div>
 
   );
 }
