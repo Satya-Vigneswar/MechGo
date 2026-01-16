@@ -10,6 +10,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import "./Login.jsx";
 
 export default function UserRegister() {
   const [form, setForm] = useState({ username: "", email: "", password: "", confirm_password: "" });
@@ -24,7 +25,7 @@ export default function UserRegister() {
     try {
       await axios.post(`${API_BASE}/Register/register/user`, form);
       alert("User registered successfully!");
-      navigate("/Login");
+      navigate("./Login.jsx");
       // } catch (err) {
       //   alert(err.response?.data?.detail || "Registration failed");
       // }
@@ -62,7 +63,7 @@ export default function UserRegister() {
         <div className="col-md-6">
           <div className="card shadow p-4 border-0">
             <h2 className="text-primary mb-3 fw-bold">User Register</h2>
-            <h4 className="mb-4">Register as Super Admin</h4>
+            <h4 className="mb-4">Register as User</h4>
 
             <form onSubmit={handleSubmit}>
               <div className="mb-3">

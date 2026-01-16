@@ -1,63 +1,76 @@
-import { Routes, Route, useNavigate,NavLink } from "react-router-dom";
-import MechRegister from "./MechRegitser";
+import { Routes, Route, NavLink, useLocation } from "react-router-dom";
+import MechRegister from "./MechRegitser"; // Keeping your filename typo 'MechRegitser'
 import UserRegister from "./UserRegister";
-import "./Register.css";
 
+export default function Register() {
+    const location = useLocation();
+    // Check if we are at the root /Register path to show the selection screen
+    const isRoot = location.pathname === "/Register" || location.pathname === "/Register/";
 
-export default function Register(){
-    const navigate = useNavigate();
-    return(
-      <div className="register-container">
-            <h1>Register</h1>
-            <p><a href="/">Back to home</a></p>
-             <div>
-            <ul className="list-unstyled">
-                <li className="mb-2">
-                <NavLink
-                  to="/Register/userregister"
-                //</li>  className={({ isActive }) =>
-                  //  `d-block py-2 px-3 rounded text-decoration-none fw-semibold ${isActive ? "bg-secondary text-white" : "text-dark"
-                    //}`
-                  //</ul>}
-                  className={({ isActive }) =>
-                    `d-block py-2 px-3 rounded text-decoration-none fw-semibold ${isActive ? "bg-secondary text-white" : "text-dark"
-                    }`
-                  }
-                  onMouseEnter={(e) => (e.currentTarget.style.border = "2px solid #0d6efd")}
-                  onMouseLeave={(e) => (e.currentTarget.style.border = "none")}
-                >
-                  <i className="bi bi-person-circle">User</i> 
-                </NavLink>
+    return (
+        <div className="min-vh-100 bg-light d-flex flex-column">
+            {/* Header */}
+            <nav className="navbar navbar-light bg-white shadow-sm mb-4">
+                <div className="container">
+                    <a className="navbar-brand fw-bold text-primary" href="/"><i className="bi bi-wrench-adjustable me-2"></i>MechGo</a>
+                    <a href="/Login" className="btn btn-outline-primary btn-sm rounded-pill px-3">Login</a>
+                </div>
+            </nav>
+
+            <div className="container flex-grow-1 d-flex flex-column">
                 
-                
-              </li>
-              <li className="mb-2">
-                <NavLink
-                  to="/Register/mechregister"
-                  className={({ isActive }) =>
-                    `d-block py-2 px-3 rounded text-decoration-none fw-semibold ${isActive ? "bg-secondary text-white" : "text-dark"
-                    }`
-                  
-                  }
-                  onMouseEnter={(e) => (e.currentTarget.style.border = "2px solid #0d6efd")}
-                  onMouseLeave={(e) => (e.currentTarget.style.border = "none")}
-                >
-                  <i className="bi bi-tools"> Mechanic</i>
-                </NavLink>
-              </li>
-            </ul>
-        </div>
+                {/* Role Selection Screen - Only show at root */}
+                {isRoot && (
+                    <>
+                        <div className="row justify-content-center align-items-center flex-grow-1">
+                            <div className="col-12 text-center mb-5">
+                                <h2 className="fw-bold text-dark">Join MechGo</h2>
+                                <p className="text-muted">Select your account type to get started</p>
+                            </div>
 
-      <main >
-        {/* 🔁 Nested routes (content changes here) */}
-        <Routes>
-          <Route path="userregister" element={<UserRegister />} />
-          <Route path="mechregister" element={<MechRegister />} />
-        </Routes>
-      </main>
+                            <div className="col-md-5 col-lg-4 mb-4">
+                                <NavLink to="/Register/user" className="text-decoration-none">
+                                    <div className="card h-100 border-0 shadow-sm hover-shadow p-5 rounded-4 text-center transition-all bg-white">
+                                        <div className="mb-3 text-primary">
+                                            <i className="bi bi-person-circle" style={{fontSize: "4rem"}}></i>
+                                        </div>
+                                        <h4 className="fw-bold text-dark">User</h4>
+                                        <p className="text-muted small">I need vehicle assistance</p>
+                                        <span className="btn btn-primary rounded-pill px-4 mt-3">Register User</span>
+                                    </div>
+                                </NavLink>
+                            </div>
 
-      {/*<p>Already have an account?<a href="/Login">Login</a></p>*/}
-           
+                            <div className="col-md-5 col-lg-4 mb-4">
+                                <NavLink to="/Register/mechregister" className="text-decoration-none">
+                                    <div className="card h-100 border-0 shadow-sm hover-shadow p-5 rounded-4 text-center transition-all bg-white">
+                                        <div className="mb-3 text-danger">
+                                            <i className="bi bi-tools" style={{fontSize: "4rem"}}></i>
+                                        </div>
+                                        <h4 className="fw-bold text-dark">I am a Mechanic</h4>
+                                        <p className="text-muted small">I want to offer services</p>
+                                        <span className="btn btn-outline-danger rounded-pill px-4 mt-3">Register Mechanic</span>
+                                    </div>
+                                </NavLink>
+                            </div>
+                        </div>
+
+                        <div className="text-center pb-5">
+                            <a href="/" className="text-decoration-none text-muted"><i className="bi bi-arrow-left me-1"></i> Back to Home</a>
+                        </div>
+                    </>
+                )}
+            
+                {/* Nested Routes - Only show when NOT at root */}
+                {!isRoot && (
+                    <main className="row justify-content-center">
+                        <div className="col-12">
+                            {location.pathname === "/Register/user" && <UserRegister />}
+                            {location.pathname === "/Register/mechregister" && <MechRegister />}
+                        </div>
+                    </main>
+                )}
+            </div>
         </div>
-    )
+    );
 }
