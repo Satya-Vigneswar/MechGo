@@ -21,34 +21,8 @@ export default function UserRegister() {
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
-<<<<<<< HEAD
   e.preventDefault();
   setError(""); // clear previous errors
-=======
-    e.preventDefault();
-    try {
-      await axios.post(`${API_BASE}/Register/register/user`, form);
-      alert("User registered successfully!");
-      navigate("./Login.jsx");
-      // } catch (err) {
-      //   alert(err.response?.data?.detail || "Registration failed");
-      // }
-    } catch (err) {
-  if (err.response && err.response.data) {
-    const data = err.response.data;
-    const errorMessage =
-      data.password?.[0] ||
-      data.email?.[0] ||
-      data.username?.[0] ||
-      data.confirm_password?.[0] ||
-      data.detail ||
-      "Registration failed";
-    setError(errorMessage);
-  } else {
-    setError("Something went wrong");
-  }
-}
->>>>>>> 369650c7a2e61f2c5ce71eeec36b48d33bff58e1
 
   try {
     const response = await axios.post(
