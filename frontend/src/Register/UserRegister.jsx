@@ -20,31 +20,61 @@ export default function UserRegister() {
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await axios.post(`${API_BASE}/Register/register/user`, form);
-      alert("User registered successfully!");
-      navigate("/Login");
-      // } catch (err) {
-      //   alert(err.response?.data?.detail || "Registration failed");
-      // }
-    } catch (err) {
-  if (err.response && err.response.data) {
-    const data = err.response.data;
-    const errorMessage =
-      data.password?.[0] ||
-      data.email?.[0] ||
-      data.username?.[0] ||
-      data.confirm_password?.[0] ||
-      data.detail ||
-      "Registration failed";
-    setError(errorMessage);
-  } else {
-    setError("Something went wrong");
-  }
-}
+  e.preventDefault();
+  setError(""); // clear previous errors
 
-  };
+  try {
+    const response = await axios.post(
+      `${API_BASE}/Register/register/user/`,
+      form,
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    console.log("SUCCESS RESPONSE ", response.data);
+
+    alert("User registered successfully!");
+    navigate("/login");
+
+  } catch (err) {
+    console.error("AXIOS ERROR ", err);
+    console.error("RESPONSE ", err.response);
+    console.error("DATA ", err.response?.data);
+
+    if (err.response?.data) {
+      const data = err.response.data;
+
+      // backend returns plain string
+      if (typeof data === "string") {
+        setError(data);
+        return;
+      }
+
+      // backend returns { error: "message" }
+      if (data.error) {
+        setError(data.error);
+        return;
+      }
+
+      // backend returns field-wise validation errors
+      const errorMessage =
+        data.non_field_errors?.[0] ||
+        data.username?.[0] ||
+        data.email?.[0] ||
+        data.password?.[0] ||
+        data.confirm_password?.[0] ||
+        data.detail ||
+        "Registration failed";
+
+      setError(errorMessage);
+    } else {
+      setError("Server not responding. Try again later.");
+    }
+  }
+};
 
   return (
     <div className="container py-5">

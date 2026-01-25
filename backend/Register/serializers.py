@@ -50,38 +50,38 @@ class UserSerializer(serializers.ModelSerializer):
         return user
 
 # class LoginSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-    password = serializers.CharField(write_only=True)
+    # email = serializers.EmailField()
+    # password = serializers.CharField(write_only=True)
 
-    def validate(self, attrs):
-        email = attrs.get('email')
-        password = attrs.get('password')
+    # def validate(self, attrs):
+    #     email = attrs.get('email')
+    #     password = attrs.get('password')
 
-        if not (email and password):
-            raise serializers.ValidationError("Must include 'email' and 'password'.")
+    #     if not (email and password):
+    #         raise serializers.ValidationError("Must include 'email' and 'password'.")
 
-        try:
-            user = User.objects.get(email=email)
-        except User.DoesNotExist:
-            raise serializers.ValidationError("Invalid email or password.")
+    #     try:
+    #         user = User.objects.get(email=email)
+    #     except User.DoesNotExist:
+    #         raise serializers.ValidationError("Invalid email or password.")
 
-        if not user.check_password(password):
-            raise serializers.ValidationError("Invalid email or password.")
+    #     if not user.check_password(password):
+    #         raise serializers.ValidationError("Invalid email or password.")
 
-        if not user.is_active:
-            raise serializers.ValidationError("User account is disabled.")
+    #     if not user.is_active:
+    #         raise serializers.ValidationError("User account is disabled.")
 
-        # Determine role automatically
-        if user.is_superuser:
-            role = "admin"
-        elif user.is_staff:
-            role = "mechanic"
-        else:
-            role = "user"
+    #     # Determine role automatically
+    #     if user.is_superuser:
+    #         role = "admin"
+    #     elif user.is_staff:
+    #         role = "mechanic"
+    #     else:
+    #         role = "user"
 
-        attrs['user'] = user
-        attrs['role'] = role
-        return attrs
+    #     attrs['user'] = user
+    #     attrs['role'] = role
+    #     return attrs
 
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
