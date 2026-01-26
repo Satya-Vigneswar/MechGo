@@ -118,7 +118,7 @@ def nearby_mechanics(request):
     user_lat = float(request.GET.get("lat"))
     user_lng = float(request.GET.get("lng"))
 
-    mechanics = MechanicProfile.objects.filter(is_approved=True)
+    mechanics = MechanicProfile.objects.filter(is_approved=True,is_online=True)
 
     nearby = []
 
@@ -317,3 +317,31 @@ def mechanic_job_history(request):
     ).order_by("-created_at")
     serializer = BreakdownRequestSerializer(requests, many=True)
     return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def mechanic_profile(request):
+    mechanic = MechanicProfile.objects.get(user=request.user)
+    return Response({
+        'shop_name': mechanic.shop_name,
+        'contact_number': mechanic.contact_number,
+        'latitude': mechanic.latitude,
+        'longitude': mechanic.longitude,
+        'status': mechanic.status,
+        'is_approved': mechanic.is_approved,
+        'is_online': mechanic.is_online,
+        'rating': mechanic.rating,
+        'earnings': mechanic.earnings,
+        'today_earnings': mechanic.todayEarnings,
+        'jobs_today': mechanic.jobsToday,
+    })
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def toggle_online_status(request):
+    mechanic = MechanicProfile.objects.get(user=request.user)
+    mechanic.is_online = not mechanic.is_online
+    mechanic.save()
+    return Response({'is_online': mechanic.is_online})

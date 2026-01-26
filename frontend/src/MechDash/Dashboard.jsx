@@ -33,6 +33,7 @@ const MechanicDashboardMap = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeRequest, setActiveRequest] = useState(null);
+  const [profile, setProfile] = useState(null);
 
 
   const API_BASE = "http://127.0.0.1:8000";
@@ -64,6 +65,32 @@ const MechanicDashboardMap = () => {
       .catch((err) => {
         console.error(err);
         setLoading(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/Requesthelp/mechanic/profile/`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("access")}`,
+      },
+    })
+      .then((res) => {
+        if (!res.ok) {
+          if (res.status === 401) {
+            navigate('/Login');
+            return;
+          }
+          throw new Error("Failed to fetch profile");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        setProfile(data);
+      })
+      .catch((err) => {
+        console.error(err);
       });
   }, []);
 
@@ -157,6 +184,34 @@ const MechanicDashboardMap = () => {
     console.error(err);
   }
 };
+
+
+
+  const toggleOnlineStatus = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/Requesthelp/mechanic/toggle-online/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("access")}`,
+        },
+      });
+
+      if (!res.ok) {
+        if (res.status === 401) {
+          navigate('/Login');
+          return;
+        }
+        throw new Error("Failed to toggle status");
+      }
+
+      const data = await res.json();
+      setProfile(prev => ({ ...prev, is_online: data.is_online }));
+    } catch (err) {
+      alert("Failed to toggle online status");
+      console.error(err);
+    }
+  };
 
 
 
@@ -433,7 +488,67 @@ return (
         borderLeft: "1px solid #e5e7eb",
       }}
     >
-      <h3>{activeRequest ? "Active Work" : "Incoming Requests"}</h3>
+      {/* Your Status Card */}
+      {profile && (
+        <div style={{
+          background: "#fff",
+          padding: "16px",
+          borderRadius: "12px",
+          boxShadow: "0 0 10px rgba(0,0,0,0.12)",
+          marginBottom: "16px",
+        }}>
+          <h4>Your Status</h4>
+          <div style={{ display: "flex", alignItems: "center", marginBottom: "12px" }}>
+            <span>Online Status:</span>
+            <label style={{ marginLeft: "10px", position: "relative", display: "inline-block", width: "50px", height: "24px" }}>
+              <input
+                type="checkbox"
+                checked={profile.is_online}
+                onChange={toggleOnlineStatus}
+                style={{ opacity: 0, width: 0, height: 0 }}
+              />
+              <span style={{
+                position: "absolute",
+                cursor: "pointer",
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                backgroundColor: profile.is_online ? "#16a34a" : "#ccc",
+                transition: ".4s",
+                borderRadius: "24px",
+              }}>
+                <span style={{
+                  position: "absolute",
+                  height: "18px",
+                  width: "18px",
+                  left: profile.is_online ? "28px" : "3px",
+                  bottom: "3px",
+                  backgroundColor: "white",
+                  transition: ".4s",
+                  borderRadius: "50%",
+                }}></span>
+              </span>
+            </label>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <div style={{ textAlign: "center", flex: 1 }}>
+              <p style={{ fontSize: "18px", fontWeight: "bold" }}>{profile.jobs_today}</p>
+              <p>Jobs Today</p>
+            </div>
+            <div style={{ textAlign: "center", flex: 1 }}>
+              <p style={{ fontSize: "18px", fontWeight: "bold" }}>₹{profile.today_earnings}</p>
+              <p>Earnings</p>
+            </div>
+            <div style={{ textAlign: "center", flex: 1 }}>
+              <p style={{ fontSize: "18px", fontWeight: "bold" }}>{profile.rating}/5</p>
+              <p>Rating</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <h3>{activeRequest ? "Active Work" : (profile && profile.is_online ? "Incoming Requests" : "Offline")}</h3>
 
       {/* 🟢 ACTIVE REQUEST */}
       {activeRequest && (
@@ -500,9 +615,9 @@ return (
       )}
 
       {/* 🔴 INCOMING REQUESTS */}
-      {!activeRequest && requests.length === 0 && <p>No new requests</p>}
+      {profile && profile.is_online && !activeRequest && requests.length === 0 && <p>No new requests</p>}
 
-      {!activeRequest && requests.map((req) => (
+      {profile && profile.is_online && !activeRequest && requests.map((req) => (
         <div
           key={req.id}
           style={{
