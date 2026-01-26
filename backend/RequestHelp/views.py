@@ -297,3 +297,23 @@ def mechanic_status(request):
         return Response({'status': mechanic.status})
     except MechanicProfile.DoesNotExist:
         return Response({'status': 'PENDING_LOCATION'})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def user_requests(request):
+    requests = BreakdownRequest.objects.filter(user=request.user).order_by("-created_at")
+    serializer = BreakdownRequestSerializer(requests, many=True)
+    return Response(serializer.data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def mechanic_job_history(request):
+    mechanic = MechanicProfile.objects.get(user=request.user)
+    requests = BreakdownRequest.objects.filter(
+        assigned_mechanic=mechanic,
+        status="completed"
+    ).order_by("-created_at")
+    serializer = BreakdownRequestSerializer(requests, many=True)
+    return Response(serializer.data)

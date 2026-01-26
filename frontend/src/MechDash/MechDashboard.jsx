@@ -48,9 +48,10 @@ export default function MechDashboard() {
     <div>
       <nav className="navbar bg-body-tertiary fixed-top p-3 border-bottom" style={{ zIndex: 2000 }}>
         <div className="d-flex align-items-center">
-          <img src="/images/navlogo.png" alt="MECH LOGO" style={{ width: "185px", height: "35px" }} className="p-1"/>
+          <h4 className="text-primary"><i className="bi bi-wrench-adjustable-circle-fill me-2"></i>MechGo</h4>
+          {/* <img src="/images/navlogo.png" alt="MECH LOGO" style={{ width: "185px", height: "35px" }} className="p-1"/> */}
           <button onClick={toggleSidebar} className="btn btn-sm btn-outline-secondary ms-2">☰</button>
-        </div>
+        </div> 
         
        
       </nav>

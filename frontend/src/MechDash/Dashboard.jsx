@@ -165,230 +165,394 @@ const MechanicDashboardMap = () => {
     return <p style={{ padding: "20px" }}>Set your location first.</p> ;
   
   
-  return (
-    <div style={{ display: "flex", height: "100vh", width: "100%" }}>
-      {/* 🗺️ MAP SECTION (UNCHANGED) */}
-      <div style={{ flex: 3 }}>
-        <MapContainer
-          center={[mechanicLocation.lat, mechanicLocation.lng]}
-          zoom={14}
-          style={{ height: "100%", width: "100%" }}
-        >
-          <TileLayer
-            attribution="&copy; OpenStreetMap contributors"
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
+//   return (
+//     <div style={{ display: "flex", height: "100vh", width: "100%" }}>
+//       {/* 🗺️ MAP SECTION (UNCHANGED) */}
+//       <div style={{ flex: 3 }}>
+//         <MapContainer
+//           center={[mechanicLocation.lat, mechanicLocation.lng]}
+//           zoom={14}
+//           style={{ height: "100%", width: "100%" }}
+//         >
+//           <TileLayer
+//             attribution="&copy; OpenStreetMap contributors"
+//             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+//           />
 
-          {/* Mechanic Location */}
-          <Marker
-            position={[mechanicLocation.lat, mechanicLocation.lng]}
-            icon={mechanicIcon}
-          >
-            <Popup>
-              <b>Your Shop Location</b>
-            </Popup>
-          </Marker>
+//           {/* Mechanic Location */}
+//           <Marker
+//             position={[mechanicLocation.lat, mechanicLocation.lng]}
+//             icon={mechanicIcon}
+//           >
+//             <Popup>
+//               <b>Your Shop Location</b>
+//             </Popup>
+//           </Marker>
 
-          {/* User Requests */}
-          {requests.map((req) => (
-            <Marker
-              key={req.id}
-              position={[req.lat, req.lng]}
-              icon={userIcon}
-            >
-              <Popup>
-                <b>Vehicle:</b> {req.vehicle}
-                <br />
-                <b>Problem:</b> {req.problem}
-              </Popup>
-            </Marker>
-          ))}
-        </MapContainer>
-      </div>
+//           {/* User Requests */}
+//           {requests.map((req) => (
+//             <Marker
+//               key={req.id}
+//               position={[req.lat, req.lng]}
+//               icon={userIcon}
+//             >
+//               <Popup>
+//                 <b>Vehicle:</b> {req.vehicle}
+//                 <br />
+//                 <b>Problem:</b> {req.problem}
+//               </Popup>
+//             </Marker>
+//           ))}
+//         </MapContainer>
+//       </div>
 
-      {/* 📦 RIGHT SIDE REQUEST CARDS (ADDED) */}
-      {/* <div
-        style={{
-          flex: 1,
-          padding: "16px",
-          overflowY: "auto",
-          background: "#f8fafc",
-          borderLeft: "1px solid #e5e7eb",
-        }}
+//       {/* 📦 RIGHT SIDE REQUEST CARDS (ADDED) */}
+//       {/* <div
+//         style={{
+//           flex: 1,
+//           padding: "16px",
+//           overflowY: "auto",
+//           background: "#f8fafc",
+//           borderLeft: "1px solid #e5e7eb",
+//         }}
+//       >
+//         <h3>Incoming Requests</h3>
+
+//         {requests.length === 0 && <p>No new requests</p>}
+
+//         {requests.map((req) => (
+//           <div
+//             key={req.id}
+//             style={{
+//               background: "#fff",
+//               padding: "12px",
+//               borderRadius: "10px",
+//               boxShadow: "0 0 6px rgba(0,0,0,0.1)",
+//               marginBottom: "12px",
+//             }}
+//           >
+//             <p><b>Vehicle:</b> {req.vehicle}</p>
+//             <p><b>Problem:</b> {req.problem}</p>
+//             <p><b>Contact:</b> {req.contact}</p>
+
+//             <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+//               <button
+//                 onClick={() => respondToRequest(req.id, "accept")}
+//                 style={{
+//                   flex: 1,
+//                   background: "#16a34a",
+//                   color: "#fff",
+//                   border: "none",
+//                   padding: "8px",
+//                   borderRadius: "6px",
+//                   cursor: "pointer",
+//                 }}
+//               >
+//                 Accept
+//               </button>
+
+//               <button
+//                 onClick={() => respondToRequest(req.id, "reject")}
+//                 style={{
+//                   flex: 1,
+//                   background: "#dc2626",
+//                   color: "#fff",
+//                   border: "none",
+//                   padding: "8px",
+//                   borderRadius: "6px",
+//                   cursor: "pointer",
+//                 }}
+//               >
+//                 Reject
+//               </button>
+//             </div>
+//           </div>
+//         ))}
+//       </div> */}
+//       <h3>{activeRequest ? "Active Work" : "Incoming Requests"}</h3>
+
+// {/* 🟢 ACTIVE USER CARD */}
+// {activeRequest && (
+//   <div
+//     style={{
+//       background: "#fff",
+//       padding: "14px",
+//       borderRadius: "12px",
+//       boxShadow: "0 0 10px rgba(0,0,0,0.12)",
+//     }}
+//   >
+//     <p><b>Vehicle:</b> {activeRequest.vehicle}</p>
+//     <p><b>Problem:</b> {activeRequest.problem}</p>
+//     <p><b>Customer:</b> {activeRequest.user_name}</p>
+//     <p><b>Contact:</b> {activeRequest.contact}</p>
+
+//     <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+//       <a
+//         href={`tel:${activeRequest.contact}`}
+//         style={{
+//           flex: 1,
+//           textAlign: "center",
+//           background: "#2563eb",
+//           color: "#fff",
+//           padding: "8px",
+//           borderRadius: "6px",
+//           textDecoration: "none",
+//         }}
+//       >
+//         Call
+//       </a>
+
+//       <button
+//         // onClick={() => alert("Chat feature coming soon")}
+//         onClick={() => activeRequest?.id ? navigate(`/mechanic/dashboard/chat/${activeRequest.id}`) : alert('No active request') }
+//         style={{
+//           flex: 1,
+//           background: "#9333ea",
+//           color: "#fff",
+//           border: "none",
+//           padding: "8px",
+//           borderRadius: "6px",
+//         }}
+//       >
+//         Chat
+//       </button>
+//     </div>
+
+//     <button
+//       onClick={() => markAsCompleted(activeRequest)}
+//       style={{
+//         marginTop: "12px",
+//         width: "100%",
+//         background: "#16a34a",
+//         color: "#fff",
+//         border: "none",
+//         padding: "10px",
+//         borderRadius: "8px",
+//         fontWeight: "bold",
+//       }}
+//     >
+//       Mark as Completed
+//     </button>
+//   </div>
+// )}
+
+// {/* 🔴 INCOMING REQUESTS */}
+// {!activeRequest && requests.length === 0 && <p>No new requests</p>}
+
+// {!activeRequest &&
+//   requests.map((req) => (
+//     <div
+//       key={req.id}
+//       style={{
+//         background: "#fff",
+//         padding: "12px",
+//         borderRadius: "10px",
+//         boxShadow: "0 0 6px rgba(0,0,0,0.1)",
+//         marginBottom: "12px",
+//       }}
+//     >
+//       <p><b>Vehicle:</b> {req.vehicle}</p>
+//       <p><b>Problem:</b> {req.problem}</p>
+//       <p><b>Contact:</b> {req.contact}</p>
+
+//       <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+//         <button
+//           onClick={() => respondToRequest(req, "accept")}
+//           style={{
+//             flex: 1,
+//             background: "#16a34a",
+//             color: "#fff",
+//             border: "none",
+//             padding: "8px",
+//             borderRadius: "6px",
+//           }}
+//         >
+//           Accept
+//         </button>
+
+//         <button
+//           onClick={() => respondToRequest(req, "reject")}
+//           style={{
+//             flex: 1,
+//             background: "#dc2626",
+//             color: "#fff",
+//             border: "none",
+//             padding: "8px",
+//             borderRadius: "6px",
+//           }}
+//         >
+//           Reject
+//         </button>
+//       </div>
+//     </div>
+//   ))}
+
+//     </div>
+//   );
+
+return (
+  <div style={{ display: "flex", height: "100vh", width: "100%" }}>
+
+    {/* 🗺️ MAP SECTION */}
+    <div style={{ flex: 3 }}>
+      <MapContainer
+        center={[mechanicLocation.lat, mechanicLocation.lng]}
+        zoom={14}
+        style={{ height: "100%", width: "100%" }}
       >
-        <h3>Incoming Requests</h3>
+        <TileLayer
+          attribution="&copy; OpenStreetMap contributors"
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
 
-        {requests.length === 0 && <p>No new requests</p>}
+        <Marker
+          position={[mechanicLocation.lat, mechanicLocation.lng]}
+          icon={mechanicIcon}
+        >
+          <Popup><b>Your Shop Location</b></Popup>
+        </Marker>
 
         {requests.map((req) => (
-          <div
-            key={req.id}
-            style={{
-              background: "#fff",
-              padding: "12px",
-              borderRadius: "10px",
-              boxShadow: "0 0 6px rgba(0,0,0,0.1)",
-              marginBottom: "12px",
-            }}
-          >
-            <p><b>Vehicle:</b> {req.vehicle}</p>
-            <p><b>Problem:</b> {req.problem}</p>
-            <p><b>Contact:</b> {req.contact}</p>
-
-            <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-              <button
-                onClick={() => respondToRequest(req.id, "accept")}
-                style={{
-                  flex: 1,
-                  background: "#16a34a",
-                  color: "#fff",
-                  border: "none",
-                  padding: "8px",
-                  borderRadius: "6px",
-                  cursor: "pointer",
-                }}
-              >
-                Accept
-              </button>
-
-              <button
-                onClick={() => respondToRequest(req.id, "reject")}
-                style={{
-                  flex: 1,
-                  background: "#dc2626",
-                  color: "#fff",
-                  border: "none",
-                  padding: "8px",
-                  borderRadius: "6px",
-                  cursor: "pointer",
-                }}
-              >
-                Reject
-              </button>
-            </div>
-          </div>
+          <Marker key={req.id} position={[req.lat, req.lng]} icon={userIcon}>
+            <Popup>
+              <b>Vehicle:</b> {req.vehicle}<br />
+              <b>Problem:</b> {req.problem}
+            </Popup>
+          </Marker>
         ))}
-      </div> */}
+      </MapContainer>
+    </div>
+
+    {/* 📦 RIGHT SIDEBAR (THIS WAS MISSING) */}
+    <div
+      style={{
+        flex: 1,
+        padding: "16px",
+        overflowY: "auto",
+        background: "#f8fafc",
+        borderLeft: "1px solid #e5e7eb",
+      }}
+    >
       <h3>{activeRequest ? "Active Work" : "Incoming Requests"}</h3>
 
-{/* 🟢 ACTIVE USER CARD */}
-{activeRequest && (
-  <div
-    style={{
-      background: "#fff",
-      padding: "14px",
-      borderRadius: "12px",
-      boxShadow: "0 0 10px rgba(0,0,0,0.12)",
-    }}
-  >
-    <p><b>Vehicle:</b> {activeRequest.vehicle}</p>
-    <p><b>Problem:</b> {activeRequest.problem}</p>
-    <p><b>Customer:</b> {activeRequest.user_name}</p>
-    <p><b>Contact:</b> {activeRequest.contact}</p>
+      {/* 🟢 ACTIVE REQUEST */}
+      {activeRequest && (
+        <div style={{
+          background: "#fff",
+          padding: "14px",
+          borderRadius: "12px",
+          boxShadow: "0 0 10px rgba(0,0,0,0.12)",
+        }}>
+          <p><b>Vehicle:</b> {activeRequest.vehicle}</p>
+          <p><b>Problem:</b> {activeRequest.problem}</p>
+          <p><b>Customer:</b> {activeRequest.user_name}</p>
+          <p><b>Contact:</b> {activeRequest.contact}</p>
 
-    <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
-      <a
-        href={`tel:${activeRequest.contact}`}
-        style={{
-          flex: 1,
-          textAlign: "center",
-          background: "#2563eb",
-          color: "#fff",
-          padding: "8px",
-          borderRadius: "6px",
-          textDecoration: "none",
-        }}
-      >
-        Call
-      </a>
+          <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+            <a
+              href={`tel:${activeRequest.contact}`}
+              style={{
+                flex: 1,
+                textAlign: "center",
+                background: "#2563eb",
+                color: "#fff",
+                padding: "8px",
+                borderRadius: "6px",
+                textDecoration: "none",
+              }}
+            >
+              Call
+            </a>
 
-      <button
-        // onClick={() => alert("Chat feature coming soon")}
-        onClick={() => activeRequest?.id ? navigate(`/mechanic/dashboard/chat/${activeRequest.id}`) : alert('No active request') }
-        style={{
-          flex: 1,
-          background: "#9333ea",
-          color: "#fff",
-          border: "none",
-          padding: "8px",
-          borderRadius: "6px",
-        }}
-      >
-        Chat
-      </button>
+            <button
+              onClick={() =>
+                navigate(`/mechanic/dashboard/chat/${activeRequest.id}`)
+              }
+              style={{
+                flex: 1,
+                background: "#9333ea",
+                color: "#fff",
+                border: "none",
+                padding: "8px",
+                borderRadius: "6px",
+              }}
+            >
+              Chat
+            </button>
+          </div>
+
+          <button
+            onClick={() => markAsCompleted(activeRequest)}
+            style={{
+              marginTop: "12px",
+              width: "100%",
+              background: "#16a34a",
+              color: "#fff",
+              border: "none",
+              padding: "10px",
+              borderRadius: "8px",
+              fontWeight: "bold",
+            }}
+          >
+            Mark as Completed
+          </button>
+        </div>
+      )}
+
+      {/* 🔴 INCOMING REQUESTS */}
+      {!activeRequest && requests.length === 0 && <p>No new requests</p>}
+
+      {!activeRequest && requests.map((req) => (
+        <div
+          key={req.id}
+          style={{
+            background: "#fff",
+            padding: "12px",
+            borderRadius: "10px",
+            boxShadow: "0 0 6px rgba(0,0,0,0.1)",
+            marginBottom: "12px",
+          }}
+        >
+          <p><b>Vehicle:</b> {req.vehicle}</p>
+          <p><b>Problem:</b> {req.problem}</p>
+          <p><b>Contact:</b> {req.contact}</p>
+
+          <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+            <button
+              onClick={() => respondToRequest(req, "accept")}
+              style={{
+                flex: 1,
+                background: "#16a34a",
+                color: "#fff",
+                border: "none",
+                padding: "8px",
+                borderRadius: "6px",
+              }}
+            >
+              Accept
+            </button>
+
+            <button
+              onClick={() => respondToRequest(req, "reject")}
+              style={{
+                flex: 1,
+                background: "#dc2626",
+                color: "#fff",
+                border: "none",
+                padding: "8px",
+                borderRadius: "6px",
+              }}
+            >
+              Reject
+            </button>
+          </div>
+        </div>
+      ))}
     </div>
-
-    <button
-      onClick={() => markAsCompleted(activeRequest)}
-      style={{
-        marginTop: "12px",
-        width: "100%",
-        background: "#16a34a",
-        color: "#fff",
-        border: "none",
-        padding: "10px",
-        borderRadius: "8px",
-        fontWeight: "bold",
-      }}
-    >
-      Mark as Completed
-    </button>
   </div>
-)}
+);
 
-{/* 🔴 INCOMING REQUESTS */}
-{!activeRequest && requests.length === 0 && <p>No new requests</p>}
 
-{!activeRequest &&
-  requests.map((req) => (
-    <div
-      key={req.id}
-      style={{
-        background: "#fff",
-        padding: "12px",
-        borderRadius: "10px",
-        boxShadow: "0 0 6px rgba(0,0,0,0.1)",
-        marginBottom: "12px",
-      }}
-    >
-      <p><b>Vehicle:</b> {req.vehicle}</p>
-      <p><b>Problem:</b> {req.problem}</p>
-      <p><b>Contact:</b> {req.contact}</p>
-
-      <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-        <button
-          onClick={() => respondToRequest(req, "accept")}
-          style={{
-            flex: 1,
-            background: "#16a34a",
-            color: "#fff",
-            border: "none",
-            padding: "8px",
-            borderRadius: "6px",
-          }}
-        >
-          Accept
-        </button>
-
-        <button
-          onClick={() => respondToRequest(req, "reject")}
-          style={{
-            flex: 1,
-            background: "#dc2626",
-            color: "#fff",
-            border: "none",
-            padding: "8px",
-            borderRadius: "6px",
-          }}
-        >
-          Reject
-        </button>
-      </div>
-    </div>
-  ))}
-
-    </div>
-  );
 };
 
 export default MechanicDashboardMap;
