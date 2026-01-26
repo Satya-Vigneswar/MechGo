@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import BreakdownRequestCreateView,set_mechanic_location, mechanic_dashboard_map,nearby_mechanics,assign_mechanic,respond_to_request,mechanic_requests,user_active_request,cancel_request
+from .views import BreakdownRequestCreateView,set_mechanic_location, mechanic_dashboard_map,nearby_mechanics,assign_mechanic,respond_to_request,mechanic_requests,user_active_request,cancel_request,mechanic_status
 
 urlpatterns = [
     path("breakdown/create/", BreakdownRequestCreateView.as_view()),
@@ -11,5 +11,6 @@ urlpatterns = [
     path("mechanic/requests/", mechanic_requests),
     path("user/active-request/", user_active_request),
     path("cancel-request/",cancel_request),
+    path("mechanic/status/", mechanic_status),
 
 ]

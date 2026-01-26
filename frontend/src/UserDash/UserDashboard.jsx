@@ -4,6 +4,7 @@ import { Routes, Route, useNavigate } from "react-router-dom";
 import RequestHelp from "./RequestHelp";
 import MyRequest from "./MyRequest";
 import Messages from "./Messages";
+import UserMessagesList from "./UserMessagesList";
 
 import {fetchWithAuth } from "../services/api";
 import { NavLink } from "react-router-dom";
@@ -158,6 +159,7 @@ export default function UserDashboard() {
         <Routes>
           <Route index element={<RequestHelp />} />
           <Route path="myrequest" element={<MyRequest/>}/>
+          <Route path="messages" element={<UserMessagesList />} />
           <Route path="chat/:breakdownId" element={<Messages />} />
         </Routes>
       </main>

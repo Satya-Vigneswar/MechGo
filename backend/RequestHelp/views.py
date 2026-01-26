@@ -287,3 +287,13 @@ def cancel_request(request):
     breakdown.save()
 
     return Response({"message": "Request cancelled"})
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def mechanic_status(request):
+    try:
+        mechanic = MechanicProfile.objects.get(user=request.user)
+        return Response({'status': mechanic.status})
+    except MechanicProfile.DoesNotExist:
+        return Response({'status': 'PENDING_LOCATION'})

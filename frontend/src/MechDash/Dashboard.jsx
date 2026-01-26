@@ -47,7 +47,13 @@ const MechanicDashboardMap = () => {
       },
     })
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch map data");
+        if (!res.ok) {
+          if (res.status === 401) {
+            navigate('/Login');
+            return;
+          }
+          throw new Error("Failed to fetch map data");
+        }
         return res.json();
       })
       .then((data) => {
@@ -86,7 +92,7 @@ const MechanicDashboardMap = () => {
 
   const respondToRequest = async (request, action) => {
   try {
-    await fetch(`${API_BASE}/Requesthelp/respond-request/`, {
+    const res = await fetch(`${API_BASE}/Requesthelp/respond-request/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -97,6 +103,14 @@ const MechanicDashboardMap = () => {
         action: action, // "accept" | "reject"
       }),
     });
+
+    if (!res.ok) {
+      if (res.status === 401) {
+        navigate('/Login');
+        return;
+      }
+      throw new Error("Failed to update request");
+    }
 
     if (action === "accept") {
       setActiveRequest(request); // 👈 store accepted user
@@ -114,7 +128,7 @@ const MechanicDashboardMap = () => {
 
   const markAsCompleted = async (request) => {
   try {
-    await fetch(`${API_BASE}/Requesthelp/respond-request/`, {
+    const res = await fetch(`${API_BASE}/Requesthelp/respond-request/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -125,6 +139,14 @@ const MechanicDashboardMap = () => {
         action: "completed", // 👈 SAME FLOW
       }),
     });
+
+    if (!res.ok) {
+      if (res.status === 401) {
+        navigate('/Login');
+        return;
+      }
+      throw new Error("Failed to complete request");
+    }
 
     // clear active request UI
     setActiveRequest(null);
@@ -140,8 +162,8 @@ const MechanicDashboardMap = () => {
 
   if (loading) return <p style={{ padding: "20px" }}>Loading map...</p>;
   if (!mechanicLocation)
-    return <p style={{ padding: "20px" }}>Set your location first.</p>;
-
+    return <p style={{ padding: "20px" }}>Set your location first.</p> ;
+  
   
   return (
     <div style={{ display: "flex", height: "100vh", width: "100%" }}>

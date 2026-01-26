@@ -1,39 +1,62 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import MechanicSetupLocation from "./MechanicSetupLocation";
+import MechanicPendingApproval from "./MechanicPendingApproval";
+import Dashboard from "../Dashboard";
 
 const MechanicGate = () => {
+  const [mechanicStatus, setMechanicStatus] = useState(null);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     const role = localStorage.getItem("role");
-    if (role !== "mechanic") return navigate("/login");
-
-    const mechanicStatus = localStorage.getItem("mechanic_status");
-    if (!mechanicStatus) {
-      // show a message or default to a sensible step instead of kicking back to login
-      return navigate("/mechanic/dashboard/setup-location");
-    }
-
-    // TEMP: simulate backend response
-    // localStorage.setItem("mechanic_status", "PENDING_LOCATION");
-
-    // values: PENDING_LOCATION | PENDING_APPROVAL | APPROVED
-
-    if (mechanicStatus === "PENDING_LOCATION") {
-      navigate("/mechanic/dashboard/setup-location");
-    } 
-    else if (mechanicStatus === "PENDING_APPROVAL") {
-      navigate("/mechanic/dashboard/pending-approval");
-    } 
-    else if (mechanicStatus === "APPROVED") {
-      navigate("/mechanic/dashboard/dashboard");
-    } 
-    else {
+    if (role !== "mechanic") {
       navigate("/login");
+      return;
     }
-  }, []);
 
-  return <p>Loading...</p>;
+    // Fetch status from backend
+    fetch("http://127.0.0.1:8000/Requesthelp/mechanic/status/", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("access")}`,
+      },
+    })
+      .then((res) => {
+        if (!res.ok) {
+          if (res.status === 401) {
+            navigate('/Login');
+            return;
+          }
+          throw new Error("Failed to fetch status");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        setMechanicStatus(data.status);
+        localStorage.setItem("mechanic_status", data.status); // sync localStorage
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, [navigate]);
+
+  if (loading) return <p>Loading...</p>;
+
+  if (mechanicStatus === "PENDING_LOCATION") {
+    return <MechanicSetupLocation />;
+  } else if (mechanicStatus === "PENDING_APPROVAL") {
+    return <MechanicPendingApproval />;
+  } else if (mechanicStatus === "APPROVED") {
+    return <Dashboard />;
+  } else {
+    return <p>Loading...</p>;
+  }
 };
 
 export default MechanicGate;
+
