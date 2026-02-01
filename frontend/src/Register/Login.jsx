@@ -42,9 +42,9 @@ export default function AdminLogin() {
         {/* Left Side - Image */}
         <div className="col-md-6 text-center mb-4 mb-md-0">
           <img
-            src="/images/register.png"
+            src="/images/login.png"
             className="img-fluid rounded shadow"
-            alt="Login Page"
+            alt="Mechnic Register"
             style={{ maxHeight: "450px", objectFit: "cover" }}
           />
         </div>
@@ -89,7 +89,7 @@ export default function AdminLogin() {
             <p className="mt-3 text-center">
               Don’t have an account?{" "}
               <a
-                href="/"
+                href="/Register"
                 className="text-decoration-none text-primary fw-semibold"
               >
                 Register
