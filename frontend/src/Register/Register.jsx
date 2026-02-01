@@ -54,14 +54,38 @@ export default function Register() {
                                         <p className="text-muted small">
                                             I need vehicle assistance
                                         </p>
-                                        <span className="btn btn-primary rounded-pill px-4 mt-3">
+                                        <span className="btn btn-outline-primary rounded-pill px-4 mt-3">
                                             Register User
                                         </span>
                                     </div>
                                 </NavLink>
                             </div>
-
+                            
                             <div className="col-md-5 col-lg-4 mb-4">
+                                <NavLink
+                                    to="/Register/mechregister"
+                                    className="text-decoration-none"
+                                >
+                                    <div className="card h-100 border-0 shadow-sm p-5 rounded-4 text-center bg-white">
+                                        <div className="mb-3 text-danger">
+                                            <i
+                                                className="bi bi-tools"
+                                                style={{ fontSize: "4rem" }}
+                                            ></i>
+                                        </div>
+                                        <h4 className="fw-bold text-dark">I am a Mechanic</h4>
+                                        <p className="text-muted small">
+                                            I Want to offer services
+                                        </p>
+                                        <span className="btn btn-outline-danger rounded-pill px-4 mt-3">
+                                            Register Mechanic
+                                        </span>
+                                    </div>
+                                </NavLink>
+                            </div>
+                            
+
+                       {/*     <div className="col-md-5 col-lg-4 mb-4">
                                 <NavLink
                                     to="/Register/mechregister"
                                     className="text-decoration-none"
@@ -84,7 +108,7 @@ export default function Register() {
                                         </span>
                                     </div>
                                 </NavLink>
-                            </div>
+                            </div>*/}
                         </div>
 
                         <div className="text-center pb-5">
