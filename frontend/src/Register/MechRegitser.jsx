@@ -62,7 +62,7 @@ export default function MechRegister() {
           <div className="card shadow p-4 border-0">
             
             <h2 className="text-primary mb-3 fw-bold">Mechanic Register</h2>
-            <h4 className="mb-4">Register as Super Admin</h4>
+            <h4 className="mb-4">Register as mechanic</h4>
 
             <form onSubmit={handleSubmit}>
               <div className="mb-3">
