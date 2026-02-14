@@ -54,6 +54,7 @@ export default function Login() {
             alt="Login Page"
             style={{ maxHeight: "450px", objectFit: "cover" }}
           />
+          </div>
         </div>
 
           {/* Right Side - Login Form */}
@@ -107,16 +108,13 @@ export default function Login() {
 
             <p className="mt-3 text-center">
               Don’t have an account?{" "}
-              <a
-                href="/"
-                className="text-decoration-none text-primary fw-semibold"
-              >
-                Register
+              <a href="/" className="text-decoration-none text-primary fw-semibold" >    Register
               </a>
             </p>
           </div>
         </div>
       </div>
     </div>
+      </div>
   );
-}
+};
