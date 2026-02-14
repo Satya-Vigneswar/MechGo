@@ -25,20 +25,13 @@ export default function MechDashboard() {
   };
 
   const handlelogout = () => {
-    localStorage.removeItem("admintoken");
     localStorage.removeItem("access");
-  localStorage.removeItem("refresh");
-
-  // 🔥 clear mechanic-specific state
-  localStorage.removeItem("mechanic_status");
-
-  // optional cleanup
-  localStorage.removeItem("mechanic_id");
-
-  // redirect
-  navigate("/Login");
-    // sessionStorage.clear();
-    // navigate('/Login');
+    localStorage.removeItem("refresh");
+    localStorage.removeItem("role");
+    localStorage.removeItem("mechanic_status");
+    localStorage.removeItem("admintoken");
+    sessionStorage.clear();
+    navigate("/Login");
   }
 
   

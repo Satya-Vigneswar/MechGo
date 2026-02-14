@@ -24,6 +24,9 @@ export default function UserDashboard() {
   };
 
   const handlelogout = () => {
+    localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
+    localStorage.removeItem("role");
     localStorage.removeItem("admintoken");
     sessionStorage.clear();
     navigate('/Login');

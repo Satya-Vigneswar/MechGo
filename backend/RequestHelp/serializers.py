@@ -3,6 +3,7 @@ from .models import BreakdownRequest
 
 class BreakdownRequestSerializer(serializers.ModelSerializer):
     mechanic = serializers.SerializerMethodField()
+    user_name = serializers.SerializerMethodField()
 
     class Meta:
         model = BreakdownRequest
@@ -16,6 +17,7 @@ class BreakdownRequestSerializer(serializers.ModelSerializer):
             "status",
             "created_at",
             "mechanic",
+            "user_name",
         ]
 
     def get_mechanic(self, obj):
@@ -25,3 +27,8 @@ class BreakdownRequestSerializer(serializers.ModelSerializer):
                 "phone": obj.assigned_mechanic.contact_number,
             }
         return None
+
+    def get_user_name(self, obj):
+        return obj.user.username
+
+

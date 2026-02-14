@@ -44,19 +44,17 @@ export default function Login() {
   };
 
   return (
-    <div className="min-vh-100 d-flex align-items-center justify-content-center bg-light">
-      <div className="container-fluid">
-        <div className="row h-100 align-items-center gx-0">
-          
-          {/* Left Side - Image */}
-          
-            <img 
-              src="/images/mechgo-logo.png" 
-              alt="MechGo Service" 
-              /*className="img-fluid rounded-4 shadow-lg"*/
-              style={{ maxWidth: "50%", height: "30%" }}
-            />
-          
+    <div className="container py-5">
+      <div className="row align-items-center">
+        {/* Left Side - Image */}
+        <div className="col-md-6 text-center mb-4 mb-md-0">
+          <img
+            src="/images/register.png"
+            className="img-fluid rounded shadow"
+            alt="Login Page"
+            style={{ maxHeight: "450px", objectFit: "cover" }}
+          />
+        </div>
 
           {/* Right Side - Login Form */}
           <div className="col-lg-6 d-flex align-items-center justify-content-center p-4">
@@ -107,13 +105,15 @@ export default function Login() {
                     </button>
                   </form>
 
-                  <div className="text-center mt-4 pt-3 border-top">
-                    <span className="text-muted small">New to MechGo? </span>
-                    <Link to="/Register" className="text-decoration-none fw-bold ms-1">Create Account</Link>
-                  </div>          
-                </div>
-              </div>
-            </div>
+            <p className="mt-3 text-center">
+              Don’t have an account?{" "}
+              <a
+                href="/"
+                className="text-decoration-none text-primary fw-semibold"
+              >
+                Register
+              </a>
+            </p>
           </div>
         </div>
       </div>

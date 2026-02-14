@@ -95,6 +95,7 @@ def mechanic_dashboard_map(request):
             "vehicle": r.vehicle_type,
             "problem": r.problem,
             "contact": r.contact_number,
+            "user_name": r.user.username,
         })
 
     return Response({
@@ -338,10 +339,32 @@ def mechanic_profile(request):
     })
 
 
+
+
+# @api_view(['POST'])
+# @permission_classes([IsAuthenticated])
+# def toggle_online_status(request):
+#     mechanic = MechanicProfile.objects.get(user=request.user)
+#     mechanic.is_online = not mechanic.is_online
+#     mechanic.save()
+#     return Response({'is_online': mechanic.is_online})
+
+from rest_framework.response import Response
+from rest_framework import status
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def toggle_online_status(request):
-    mechanic = MechanicProfile.objects.get(user=request.user)
+    try:
+        mechanic = MechanicProfile.objects.get(user=request.user)
+    except MechanicProfile.DoesNotExist:
+        return Response(
+            {"error": "Mechanic profile not found"},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
     mechanic.is_online = not mechanic.is_online
     mechanic.save()
-    return Response({'is_online': mechanic.is_online})
+
+    return Response({"is_online": mechanic.is_online})
+

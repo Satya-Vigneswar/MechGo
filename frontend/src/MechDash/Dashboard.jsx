@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, Polyline } from "react-leaflet";
 import { useNavigate } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { fetchWithAuth, refreshAccessToken } from "../services/api";
 
 // Fix default marker issue
 delete L.Icon.Default.prototype._getIconUrl;
@@ -28,31 +29,45 @@ const userIcon = new L.Icon({
   iconAnchor: [16, 32],
 });
 
+// 🔵 Accepted request - blue marker
+const acceptedIcon = new L.Icon({
+  iconUrl: "https://maps.google.com/mapfiles/ms/icons/blue-dot.png",
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+});
+
 const MechanicDashboardMap = () => {
   const [mechanicLocation, setMechanicLocation] = useState(null);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeRequest, setActiveRequest] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [route, setRoute] = useState(null);
 
 
   const API_BASE = "http://127.0.0.1:8000";
   const navigate = useNavigate();
 
+  // 🛣️ Fetch route from mechanic to user
+  const fetchRoute = async (mechLat, mechLng, userLat, userLng) => {
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${mechLng},${mechLat};${userLng},${userLat}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      const data = await res.json();
+      
+      if (data.routes && data.routes.length > 0) {
+        const coordinates = data.routes[0].geometry.coordinates.map(coord => [coord[1], coord[0]]);
+        setRoute(coordinates);
+      }
+    } catch (err) {
+      console.error("Failed to fetch route:", err);
+    }
+  };
+
   useEffect(() => {
-    fetch(`${API_BASE}/Requesthelp/map-data/`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("access")}`,
-      },
-    })
+    fetchWithAuth(`${API_BASE}/Requesthelp/map-data/`)
       .then((res) => {
-        if (!res.ok) {
-          if (res.status === 401) {
-            navigate('/Login');
-            return;
-          }
+        if (!res || !res.ok) {
           throw new Error("Failed to fetch map data");
         }
         return res.json();
@@ -69,25 +84,38 @@ const MechanicDashboardMap = () => {
   }, []);
 
   useEffect(() => {
-    fetch(`${API_BASE}/Requesthelp/mechanic/profile/`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("access")}`,
-      },
-    })
+    fetchWithAuth(`${API_BASE}/Requesthelp/mechanic/profile/`)
       .then((res) => {
-        if (!res.ok) {
-          if (res.status === 401) {
-            navigate('/Login');
-            return;
-          }
+        if (!res || !res.ok) {
           throw new Error("Failed to fetch profile");
         }
         return res.json();
       })
       .then((data) => {
         setProfile(data);
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  }, []);
+
+  useEffect(() => {
+    fetchWithAuth(`${API_BASE}/Requesthelp/mechanic/requests/`)
+      .then((res) => {
+        if (!res || !res.ok) {
+          throw new Error("Failed to fetch mechanic requests");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        const acceptedRequest = data.find((req) => req.status === "accepted");
+        if (acceptedRequest) {
+          setActiveRequest(acceptedRequest);
+          // 🛣️ Fetch route when request is accepted
+          if (mechanicLocation) {
+            fetchRoute(mechanicLocation.lat, mechanicLocation.lng, acceptedRequest.lat, acceptedRequest.lng);
+          }
+        }
       })
       .catch((err) => {
         console.error(err);
@@ -119,32 +147,30 @@ const MechanicDashboardMap = () => {
 
   const respondToRequest = async (request, action) => {
   try {
-    const res = await fetch(`${API_BASE}/Requesthelp/respond-request/`, {
+    const res = await fetchWithAuth(`${API_BASE}/Requesthelp/respond-request/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("access")}`,
       },
       body: JSON.stringify({
         breakdown_id: request.id,
-        action: action, // "accept" | "reject"
+        action: action,
       }),
     });
 
-    if (!res.ok) {
-      if (res.status === 401) {
-        navigate('/Login');
-        return;
-      }
+    if (!res || !res.ok) {
       throw new Error("Failed to update request");
     }
 
     if (action === "accept") {
-      setActiveRequest(request); // 👈 store accepted user
+      setActiveRequest(request);
+      // �️ Fetch route to user
+      if (mechanicLocation) {
+        fetchRoute(mechanicLocation.lat, mechanicLocation.lng, request.lat, request.lng);
+      }
+    } else if (action === "reject") {
+      setRequests((prev) => prev.filter((r) => r.id !== request.id));
     }
-
-    // remove from incoming list
-    setRequests((prev) => prev.filter((r) => r.id !== request.id));
   } catch (err) {
     alert("Failed to update request");
     console.error(err);
@@ -155,29 +181,25 @@ const MechanicDashboardMap = () => {
 
   const markAsCompleted = async (request) => {
   try {
-    const res = await fetch(`${API_BASE}/Requesthelp/respond-request/`, {
+    const res = await fetchWithAuth(`${API_BASE}/Requesthelp/respond-request/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("access")}`,
       },
       body: JSON.stringify({
         breakdown_id: request.id,
-        action: "completed", // 👈 SAME FLOW
+        action: "completed",
       }),
     });
 
-    if (!res.ok) {
-      if (res.status === 401) {
-        navigate('/Login');
-        return;
-      }
+    if (!res || !res.ok) {
       throw new Error("Failed to complete request");
     }
 
-    // clear active request UI
+    // 🔥 Remove completed request from map and clear route
+    setRequests((prev) => prev.filter((r) => r.id !== request.id));
     setActiveRequest(null);
-
+    setRoute(null);
     alert("Work completed successfully");
   } catch (err) {
     alert("Failed to complete request");
@@ -189,19 +211,14 @@ const MechanicDashboardMap = () => {
 
   const toggleOnlineStatus = async () => {
     try {
-      const res = await fetch(`${API_BASE}/Requesthelp/mechanic/toggle-online/`, {
+      const res = await fetchWithAuth(`${API_BASE}/Requesthelp/mechanic/toggle-online/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("access")}`,
         },
       });
 
-      if (!res.ok) {
-        if (res.status === 401) {
-          navigate('/Login');
-          return;
-        }
+      if (!res || !res.ok) {
         throw new Error("Failed to toggle status");
       }
 
@@ -467,11 +484,28 @@ return (
           <Popup><b>Your Shop Location</b></Popup>
         </Marker>
 
+        {/* 🛣️ Route to accepted user */}
+        {route && (
+          <Polyline
+            positions={route}
+            color="#2563eb"
+            weight={3}
+            opacity={0.8}
+            dashArray="5, 5"
+          />
+        )}
+
         {requests.map((req) => (
-          <Marker key={req.id} position={[req.lat, req.lng]} icon={userIcon}>
+          <Marker 
+            key={req.id} 
+            position={[req.lat, req.lng]} 
+            icon={activeRequest?.id === req.id ? acceptedIcon : userIcon}
+          >
             <Popup>
               <b>Vehicle:</b> {req.vehicle}<br />
               <b>Problem:</b> {req.problem}
+              <br />
+              {activeRequest?.id === req.id && <b style={{ color: "blue" }}>✓ Accepted</b>}
             </Popup>
           </Marker>
         ))}
