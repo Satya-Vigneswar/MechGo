@@ -83,7 +83,7 @@ export default function UserRegister() {
         {/* Left Side - Image */}
         <div className="col-md-6 text-center mb-4 mb-md-0">
           <img
-            src="/images/user_register.png"
+            src="/images/myuserregister.png"
             className="img-fluid rounded shadow"
             alt="User Register"
             style={{ maxHeight: "450px", objectFit: "cover" }}
