@@ -1,7 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
-
+import { useNavigate } from "react-router-dom";
 
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -123,7 +122,6 @@ export default function Login() {
                   Register
                 </a>
               </p>
-
             </div>
           </div>
         </div>
