@@ -5,8 +5,9 @@ import {
   Popup,
   useMap,
   useMapEvents,
+  Polyline,
 } from "react-leaflet";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 
 // 🔧 Fix default marker icon issue
@@ -35,13 +36,31 @@ const FixMapResize = () => {
   return null;
 };
 
-// 📍 Recenter map when location changes
-const RecenterMap = ({ lat, lng }) => {
+// 📍 Only recenter map once on component mount
+const RecenterMapOnce = () => {
+  const map = useMap();
+  const hasRecentered = useRef(false);
+
+  useEffect(() => {
+    if (!hasRecentered.current) {
+      hasRecentered.current = true;
+      map.invalidateSize();
+    }
+  }, [map]);
+
+  return null;
+};
+
+// 📍 Handle intentional location changes (from search or explicit updates)
+const HandleLocationChange = ({ lat, lng, lastUserAction }) => {
   const map = useMap();
 
   useEffect(() => {
-    map.setView([lat, lng], 15);
-  }, [lat, lng, map]);
+    // Only recenter if this was an explicit user action (search/click)
+    if (lastUserAction) {
+      map.setView([lat, lng], 15);
+    }
+  }, [lastUserAction, lat, lng, map]);
 
   return null;
 };
@@ -60,7 +79,24 @@ const ClickToSetLocation = ({ onSelect }) => {
 };
 
 // 🗺️ Main Map Component
-const UserMap = ({ lat, lng, mechanics = [], onLocationSelect }) => {
+const UserMap = ({ lat, lng, mechanics = [], onLocationSelect, locationUpdated, mechanicLocation, route }) => {
+  const [lastUserAction, setLastUserAction] = useState(false);
+
+  const handleLocationSelect = (coords) => {
+    setLastUserAction(true);
+    onLocationSelect(coords);
+    // Reset after map updates
+    setTimeout(() => setLastUserAction(false), 100);
+  };
+
+  // Zoom when location is updated (geolocation or search)
+  useEffect(() => {
+    if (locationUpdated) {
+      setLastUserAction(true);
+      setTimeout(() => setLastUserAction(false), 100);
+    }
+  }, [locationUpdated]);
+
   return (
     <MapContainer
       center={[lat, lng]}
@@ -75,15 +111,36 @@ const UserMap = ({ lat, lng, mechanics = [], onLocationSelect }) => {
       {/* 👤 User-selected / current location */}
       <Marker position={[lat, lng]}>
         <Popup>
-          <b>Selected Location</b> <br />
+          <b>Your Location</b> <br />
           Click anywhere to change
         </Popup>
       </Marker>
 
       {/* 🖱️ Click handler */}
-      <ClickToSetLocation onSelect={onLocationSelect} />
+      <ClickToSetLocation onSelect={handleLocationSelect} />
 
-      {/* 🔧 Mechanics */}
+      {/* 🛣️ Route from mechanic to user */}
+      {route && (
+        <Polyline
+          positions={route}
+          color="#16a34a"
+          weight={3}
+          opacity={0.8}
+          dashArray="5, 5"
+        />
+      )}
+
+      {/* 🔧 Mechanic location (if coming) */}
+      {mechanicLocation && (
+        <Marker position={[mechanicLocation.lat, mechanicLocation.lng]}>
+          <Popup>
+            <b>Mechanic Location</b> <br />
+            On the way to you
+          </Popup>
+        </Marker>
+      )}
+
+      {/* 🔧 Available Mechanics */}
       {Array.isArray(mechanics) &&
         mechanics.map((mech) => (
           <Marker
@@ -98,7 +155,8 @@ const UserMap = ({ lat, lng, mechanics = [], onLocationSelect }) => {
           </Marker>
         ))}
 
-      <RecenterMap lat={lat} lng={lng} />
+      <RecenterMapOnce />
+      <HandleLocationChange lat={lat} lng={lng} lastUserAction={lastUserAction} />
     </MapContainer>
   );
 };

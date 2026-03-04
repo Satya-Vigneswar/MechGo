@@ -51,7 +51,7 @@ export default function MechRegister() {
         {/* Left Side - Image */}
         <div className="col-md-6 text-center mb-4 mb-md-0">
           <img
-            src="/images/register.png"
+            src="/images/mech_register.png"
             className="img-fluid rounded shadow"
             alt="Mechnic Register"
             style={{ maxHeight: "450px", objectFit: "cover" }}
@@ -62,7 +62,7 @@ export default function MechRegister() {
           <div className="card shadow p-4 border-0">
             
             <h2 className="text-primary mb-3 fw-bold">Mechanic Register</h2>
-            <h4 className="mb-4">Register as Super Admin</h4>
+            <h4 className="mb-4">Register as mechanic</h4>
 
             <form onSubmit={handleSubmit}>
               <div className="mb-3">

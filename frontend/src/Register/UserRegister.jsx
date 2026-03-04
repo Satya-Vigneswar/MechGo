@@ -20,34 +20,7 @@ export default function UserRegister() {
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     try {
-//       await axios.post(`${API_BASE}/Register/register/user`, form);
-//       alert("User registered successfully!");
-//       navigate("./Login.jsx");
-//       // } catch (err) {
-//       //   alert(err.response?.data?.detail || "Registration failed");
-//       // }
-//     } catch (err) { 
-//   if (err.response && err.response.data) {
-//     const data = err.response.data;
-//     const errorMessage =
-//       data.password?.[0] ||
-//       data.email?.[0] ||
-//       data.username?.[0] ||
-//       data.confirm_password?.[0] ||
-//       data.detail ||
-//       "Registration failed";
-//     setError(errorMessage);
-//   } else {
-//     setError("Something went wrong");
-//   }
-// }
-
-//   };
-
-const handleSubmit = async (e) => {
+  const handleSubmit = async (e) => {
   e.preventDefault();
   setError(""); // clear previous errors
 
@@ -62,15 +35,15 @@ const handleSubmit = async (e) => {
       }
     );
 
-    console.log("SUCCESS RESPONSE 👉", response.data);
+    console.log("SUCCESS RESPONSE ", response.data);
 
     alert("User registered successfully!");
-    navigate("/login"); // ✅ route, NOT file name
+    navigate("/login");
 
   } catch (err) {
-    console.error("AXIOS ERROR 👉", err);
-    console.error("RESPONSE 👉", err.response);
-    console.error("DATA 👉", err.response?.data);
+    console.error("AXIOS ERROR ", err);
+    console.error("RESPONSE ", err.response);
+    console.error("DATA ", err.response?.data);
 
     if (err.response?.data) {
       const data = err.response.data;
@@ -104,14 +77,13 @@ const handleSubmit = async (e) => {
   }
 };
 
-
   return (
     <div className="container py-6">
       <div className="row align-items-center">
         {/* Left Side - Image */}
         <div className="col-md-6 text-center mb-4 mb-md-0">
           <img
-            src="/images/register.png"
+            src="/images/user_register.png"
             className="img-fluid rounded shadow"
             alt="User Register"
             style={{ maxHeight: "450px", objectFit: "cover" }}

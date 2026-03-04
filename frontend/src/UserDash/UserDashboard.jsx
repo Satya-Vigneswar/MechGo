@@ -4,6 +4,7 @@ import { Routes, Route, useNavigate } from "react-router-dom";
 import RequestHelp from "./RequestHelp";
 import MyRequest from "./MyRequest";
 import Messages from "./Messages";
+import UserMessagesList from "./UserMessagesList";
 
 import {fetchWithAuth } from "../services/api";
 import { NavLink } from "react-router-dom";
@@ -23,6 +24,9 @@ export default function UserDashboard() {
   };
 
   const handlelogout = () => {
+    localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
+    localStorage.removeItem("role");
     localStorage.removeItem("admintoken");
     sessionStorage.clear();
     navigate('/Login');
@@ -35,7 +39,8 @@ export default function UserDashboard() {
     <div>
       <nav className="navbar bg-body-tertiary fixed-top p-3 border-bottom" style={{ zIndex: 2000 }}>
         <div className="d-flex align-items-center">
-          <img src="/images/navlogo.png" alt="MECH LOGO" style={{ width: "185px", height: "35px" }} className="p-1"/>
+          <h4 className="text-primary"><i className="bi bi-wrench-adjustable-circle-fill me-2"></i>MechGo</h4>
+          {/* <img src="/images/navlogo.png" alt="MECH LOGO" style={{ width: "185px", height: "35px" }} className="p-1"/> */}
           <button onClick={toggleSidebar} className="btn btn-sm btn-outline-secondary ms-2">☰</button>
         </div>
         
@@ -158,6 +163,7 @@ export default function UserDashboard() {
         <Routes>
           <Route index element={<RequestHelp />} />
           <Route path="myrequest" element={<MyRequest/>}/>
+          <Route path="messages" element={<UserMessagesList />} />
           <Route path="chat/:breakdownId" element={<Messages />} />
         </Routes>
       </main>

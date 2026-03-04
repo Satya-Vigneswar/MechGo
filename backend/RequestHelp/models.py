@@ -76,5 +76,10 @@ class MechanicProfile(models.Model):
     is_approved = models.BooleanField(default=False)
     is_online = models.BooleanField(default=False)
 
+    rating = models.FloatField(default=0.0)
+    earnings = models.IntegerField(default=0)
+    todayEarnings = models.IntegerField(default=0)
+    jobsToday = models.IntegerField(default=0)
+
     def __str__(self):
         return self.user.username

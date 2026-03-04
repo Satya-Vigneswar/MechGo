@@ -20,12 +20,14 @@ export default function RequestHelp() {
 
   // 🔥 controls right panel content
   const [showMechanicDetails, setShowMechanicDetails] = useState(false);
+  const [locationUpdated, setLocationUpdated] = useState(false);
 
   const debounceRef = useRef(null);
   const API_BASE = "http://127.0.0.1:8000";
   const navigate = useNavigate();
 
   const [activeRequest, setActiveRequest] = useState(null);
+  const [route, setRoute] = useState(null);
 
   const openChat = (id) => navigate(`/user/dashboard/chat/${id}`);
  
@@ -41,6 +43,23 @@ export default function RequestHelp() {
 
     setActiveRequest(null);
     setShowMechanicDetails(false);
+    setRoute(null);
+  };
+
+  // 🛣️ Fetch route from mechanic to user
+  const fetchMechanicRoute = async (mechLat, mechLng, userLat, userLng) => {
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${mechLng},${mechLat};${userLng},${userLat}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      const data = await res.json();
+      
+      if (data.routes && data.routes.length > 0) {
+        const coordinates = data.routes[0].geometry.coordinates.map(coord => [coord[1], coord[0]]);
+        setRoute(coordinates);
+      }
+    } catch (err) {
+      console.error("Failed to fetch route:", err);
+    }
   };
 
 // useEffect(() => {
@@ -73,20 +92,32 @@ useEffect(() => {
       if (data.has_request) {
         setActiveRequest(data);
         setShowMechanicDetails(false); // 🔥 important
+        
+        // 🛣️ Fetch route if mechanic has accepted and has location
+        if (data.status === "accepted" && data.mechanic && data.mechanic.latitude && data.mechanic.longitude) {
+          fetchMechanicRoute(data.mechanic.latitude, data.mechanic.longitude, data.latitude, data.longitude);
+        }
       } else {
         setActiveRequest(null);
+        setRoute(null);
       }
     })
-    .catch(() => setActiveRequest(null));
+    .catch(() => {
+      setActiveRequest(null);
+      setRoute(null);
+    });
 }, []);
 
   const getCurrentLocation = () => {
     navigator.geolocation.getCurrentPosition(
-      (pos) =>
+      (pos) => {
         setLocation({
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
-        }),
+        });
+        setLocationUpdated(true);
+        setTimeout(() => setLocationUpdated(false), 100);
+      },
       () => alert("Location permission denied")
     );
   };
@@ -444,7 +475,14 @@ const assignMechanic = async (mechanicId) => {
         lat={location.lat}
         lng={location.lng}
         mechanics={mechanics}
-        onLocationSelect={(coords) => setLocation(coords)}
+        onLocationSelect={(coords) => {
+          setLocation(coords);
+          setLocationUpdated(true);
+          setTimeout(() => setLocationUpdated(false), 100);
+        }}
+        locationUpdated={locationUpdated}
+        mechanicLocation={activeRequest?.status === "accepted" ? activeRequest.mechanic : null}
+        route={route}
       />
     </div>
 

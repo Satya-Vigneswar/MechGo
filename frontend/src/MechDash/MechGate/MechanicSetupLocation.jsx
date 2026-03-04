@@ -97,7 +97,13 @@ const MechanicSetupLocation = () => {
       }),
     })
       .then((res) => {
-        if (!res.ok) throw new Error("Failed");
+        if (!res.ok) {
+          if (res.status === 401) {
+            navigate('/Login');
+            return;
+          }
+          throw new Error("Failed");
+        }
         return res.json();
       })
       .then(() => {
