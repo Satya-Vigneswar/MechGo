@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import {jwtDecode} from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 
 export default function Messages(){
     const [messages, setMessages] = useState([]);
@@ -9,130 +9,76 @@ export default function Messages(){
     const [userId, setUserId] = useState();
     const messagesRef = useRef(null);
     const API_BASE = "http://127.0.0.1:8000";
-
     const navigate = useNavigate();
+
+    // Fix: Memoize fetchMessages so it can be a dependency
+    const fetchMessages = useCallback(async () => {
+        if (!breakdownId) return;
+        try {
+            const res = await fetch(`${API_BASE}/Messages/chat/${breakdownId}/`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("access")}` },
+            });
+            if (!res.ok) { 
+                if (res.status === 401) { navigate("/Login"); } 
+                setMessages([]); 
+                return; 
+            }
+            const data = await res.json();
+            setMessages(data);
+            if (messagesRef.current) { messagesRef.current.scrollTop = messagesRef.current.scrollHeight; }
+        } catch (err) { setMessages([]); }
+    }, [breakdownId, navigate, API_BASE]); // Dependencies
 
     useEffect(() => {
         const token = localStorage.getItem("access");
-        if (!token) {
-            // not logged in -> redirect
-            navigate("/Login");
-            return;
-        }
-
-        try {
-            const decoded = jwtDecode(token);
-            setUserId(decoded.user_id);
-        } catch (err) {
-            console.error("Invalid token", err);
-            localStorage.removeItem("access");
-            navigate("/Login");
-        }
+        if (!token) { navigate("/Login"); return; }
+        try { const decoded = jwtDecode(token); setUserId(decoded.user_id); } catch { navigate("/Login"); }
     }, [navigate]);
 
-   useEffect(() => {
-        if (!breakdownId) return;
-
+    useEffect(() => {
         fetchMessages();
         const interval = setInterval(fetchMessages, 3000);
         return () => clearInterval(interval);
-        }, [breakdownId]);
-
-
-    const fetchMessages = async () => {
-        try {
-            const res = await fetch(`${API_BASE}/Messages/chat/${breakdownId}/`, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem("access")}`,
-                },
-            });
-
-            if (!res.ok) {
-                // if unauthorized or other error, clear messages and stop
-                console.error("Failed to fetch messages", res.status);
-                if (res.status === 401) {
-                    // token expired or unauthorized
-                    localStorage.removeItem("access");
-                    navigate("/Login");
-                }
-                setMessages([]);
-                return;
-            }
-
-            const data = await res.json();
-            setMessages(data);
-
-            // auto-scroll to bottom
-            if (messagesRef.current) {
-                messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
-            }
-        } catch (err) {
-            console.error("Error fetching messages", err);
-            setMessages([]);
-        }
-    };
+    }, [fetchMessages]); // Added dependency
 
     const sendMessage = async () => {
         const trimmed = (text || "").trim();
-        if (!trimmed) return; // don't send empty
-        if (!breakdownId) {
-            console.error("No breakdown id for chat");
-            return;
-        }
-
+        if (!trimmed) return; 
         try {
             const res = await fetch(`${API_BASE}/Messages/chat/send/`, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${localStorage.getItem("access")}`,
-                },
-                body: JSON.stringify({
-                    breakdown_id: breakdownId,
-                    text: trimmed,
-                }),
+                headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("access")}` },
+                body: JSON.stringify({ breakdown_id: breakdownId, text: trimmed }),
             });
-
-            if (res.status === 401) {
-                console.error("Unauthorized: token may have expired");
-                localStorage.removeItem("access");
-                navigate("/Login");
-                return;
-            }
-
-            if (!res.ok) {
-                console.error("Failed to send message", res.status);
-                return;
-            }
-
-            setText("");
-            await fetchMessages();
-        } catch (err) {
-            console.error("Error sending message", err);
-        }
+            if (res.ok) { setText(""); await fetchMessages(); }
+        } catch (err) { console.error(err); }
     };
 
-
     return(
-        <div>
-            <h1>Messages</h1>
-            <div className="chat-box" ref={messagesRef} style={{ maxHeight: "60vh", overflowY: "auto", padding: 8 }}>
-            {messages.map((m) => (
-                <div
-                key={m.id}
-                className={String(m.sender) === String(userId) ? "my-msg" : "their-msg"}
-                >
-                <p>{m.text}</p>
-                <small>{m.sender_name}</small>
+        <div className="d-flex flex-column h-100 bg-white shadow-sm rounded-4 overflow-hidden border">
+            <div className="p-3 bg-light border-bottom d-flex align-items-center justify-content-between">
+                <h5 className="m-0 fw-bold text-primary"><i className="bi bi-chat-dots-fill me-2"></i> Live Chat</h5>
+                <button onClick={() => navigate(-1)} className="btn btn-sm btn-outline-secondary rounded-circle" style={{width:"32px", height:"32px"}}><i className="bi bi-x"></i></button>
+            </div>
+            <div className="flex-grow-1 p-4 overflow-auto bg-light" ref={messagesRef}>
+                {messages.length === 0 && <div className="text-center text-muted mt-5"><p>Start the conversation!</p></div>}
+                {messages.map((m) => {
+                    const isMe = String(m.sender) === String(userId);
+                    return (
+                        <div key={m.id} className={`d-flex mb-3 ${isMe ? "justify-content-end" : "justify-content-start"}`}>
+                            <div className={`p-3 shadow-sm ${isMe ? "bg-primary text-white rounded-bottom-end-0" : "bg-white text-dark border rounded-bottom-start-0"}`} style={{ maxWidth: "75%", borderRadius: "1.2rem" }}>
+                                <p className="mb-1">{m.text}</p>
+                                <div className={`small opacity-75 ${isMe ? "text-white-50 text-end" : "text-muted"}`} style={{fontSize: "0.7rem"}}>{m.sender_name}</div>
+                            </div>
+                        </div>
+                    )
+                })}
+            </div>
+            <div className="p-3 bg-white border-top">
+                <div className="input-group">
+                    <input className="form-control rounded-pill bg-light border-0 px-4" placeholder="Type a message..." value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } }} />
+                    <button className="btn btn-primary rounded-circle ms-2 d-flex align-items-center justify-content-center shadow-sm" style={{width: "45px", height: "45px"}} onClick={sendMessage} disabled={!text.trim()}><i className="bi bi-send-fill"></i></button>
                 </div>
-            ))}
-
-            <input
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } }}
-            />
-            <button onClick={sendMessage} disabled={!text.trim()}>Send</button>
             </div>
         </div>
     )
