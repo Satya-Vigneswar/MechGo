@@ -1,3 +1,4 @@
-A full stack web application created using React and Django
-Title:MechGo
+A full stack web application
+Technologies: React, Django
+Title: MechGo
 Team-5
