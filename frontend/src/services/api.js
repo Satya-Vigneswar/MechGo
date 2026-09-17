@@ -1,5 +1,7 @@
 // src/services/api.js
-const API_BASE = 'http://127.0.0.1:8000';
+
+const API_BASE = process.env.REACT_APP_API_BASE;
+// const API_BASE = "http://127.0.0.1:8000";
 
 export const refreshAccessToken = async () => {
   const refresh = localStorage.getItem("refresh");
@@ -38,14 +40,14 @@ const handleAuthFailure = () => {
   localStorage.removeItem("mechanic_status");
   localStorage.removeItem("admintoken");
   sessionStorage.clear();
-  
+
   // Redirect to login
   window.location.href = "/Login";
 };
 
 export const fetchWithAuth = async (url, options = {}) => {
   let token = localStorage.getItem("access");
-  
+
   if (!token) {
     handleAuthFailure();
     return null;
@@ -69,7 +71,7 @@ export const fetchWithAuth = async (url, options = {}) => {
       // Retry original request with new token
       options.headers.Authorization = `Bearer ${token}`;
       res = await fetch(url, options);
-      
+
       // If still 401 after refresh, auth is broken
       if (res.status === 401) {
         handleAuthFailure();

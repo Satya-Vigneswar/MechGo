@@ -7,6 +7,9 @@ const DEFAULT_LOCATION = {
   longitude: 78.9629,
 };
 
+const API_BASE = process.env.REACT_APP_API_BASE;
+// const API_BASE = "http://127.0.0.1:8000";
+
 const MechanicSetupLocation = () => {
   const [shopName, setShopName] = useState("");
   const [contact, setContact] = useState("");
@@ -35,7 +38,7 @@ const MechanicSetupLocation = () => {
         setAddressText("");
         setSuggestions([]);
       },
-      () => alert("Please allow location access")
+      () => alert("Please allow location access"),
     );
   };
 
@@ -53,7 +56,7 @@ const MechanicSetupLocation = () => {
           headers: {
             "User-Agent": "vehicle-breakdown-system/1.0 (mechanic@demo.com)",
           },
-        }
+        },
       );
       const data = await res.json();
       setSuggestions(data);
@@ -82,7 +85,7 @@ const MechanicSetupLocation = () => {
 
     setLoading(true);
 
-    fetch("http://127.0.0.1:8000/Requesthelp/set-location/", {
+    fetch(`${API_BASE}/Requesthelp/set-location/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -99,7 +102,7 @@ const MechanicSetupLocation = () => {
       .then((res) => {
         if (!res.ok) {
           if (res.status === 401) {
-            navigate('/Login');
+            navigate("/Login");
             return;
           }
           throw new Error("Failed");
@@ -201,14 +204,13 @@ const MechanicSetupLocation = () => {
           }
         />
         <p style={{ fontSize: "13px", marginTop: 8 }}>
-          <b>Coordinates:</b> {location.latitude.toFixed(6)}, {location.longitude.toFixed(6)}
+          <b>Coordinates:</b> {location.latitude.toFixed(6)},{" "}
+          {location.longitude.toFixed(6)}
         </p>
       </div>
 
       {location && (
-        <p style={{ fontSize: "14px", marginTop: 5 }}>
-          Location set ✔️
-        </p>
+        <p style={{ fontSize: "14px", marginTop: 5 }}>Location set ✔️</p>
       )}
 
       <button

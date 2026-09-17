@@ -4,6 +4,9 @@ import MechanicSetupLocation from "./MechanicSetupLocation";
 import MechanicPendingApproval from "./MechanicPendingApproval";
 import Dashboard from "../Dashboard";
 
+const API_BASE = process.env.REACT_APP_API_BASE;
+// const API_BASE = "http://127.0.0.1:8000";
+
 const MechanicGate = () => {
   const [mechanicStatus, setMechanicStatus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -17,7 +20,7 @@ const MechanicGate = () => {
     }
 
     // Fetch status from backend
-    fetch("http://127.0.0.1:8000/Requesthelp/mechanic/status/", {
+    fetch(`${API_BASE}/Requesthelp/mechanic/status/`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -27,7 +30,7 @@ const MechanicGate = () => {
       .then((res) => {
         if (!res.ok) {
           if (res.status === 401) {
-            navigate('/Login');
+            navigate("/Login");
             return;
           }
           throw new Error("Failed to fetch status");
@@ -59,4 +62,3 @@ const MechanicGate = () => {
 };
 
 export default MechanicGate;
-

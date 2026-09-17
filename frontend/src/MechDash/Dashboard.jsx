@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup, Polyline } from "react-leaflet";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  Polyline,
+} from "react-leaflet";
 import { useNavigate } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -10,10 +16,8 @@ delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl:
     "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl:
-    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl:
-    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
 
 // Custom Icons
@@ -44,8 +48,8 @@ const MechanicDashboardMap = () => {
   const [profile, setProfile] = useState(null);
   const [route, setRoute] = useState(null);
 
-
-  const API_BASE = "http://127.0.0.1:8000";
+  const API_BASE = process.env.REACT_APP_API_BASE;
+  // const API_BASE = "http://127.0.0.1:8000";
   const navigate = useNavigate();
 
   // 🛣️ Fetch route from mechanic to user
@@ -54,9 +58,12 @@ const MechanicDashboardMap = () => {
       const url = `https://router.project-osrm.org/route/v1/driving/${mechLng},${mechLat};${userLng},${userLat}?overview=full&geometries=geojson`;
       const res = await fetch(url);
       const data = await res.json();
-      
+
       if (data.routes && data.routes.length > 0) {
-        const coordinates = data.routes[0].geometry.coordinates.map(coord => [coord[1], coord[0]]);
+        const coordinates = data.routes[0].geometry.coordinates.map((coord) => [
+          coord[1],
+          coord[0],
+        ]);
         setRoute(coordinates);
       }
     } catch (err) {
@@ -113,7 +120,12 @@ const MechanicDashboardMap = () => {
           setActiveRequest(acceptedRequest);
           // 🛣️ Fetch route when request is accepted
           if (mechanicLocation) {
-            fetchRoute(mechanicLocation.lat, mechanicLocation.lng, acceptedRequest.lat, acceptedRequest.lng);
+            fetchRoute(
+              mechanicLocation.lat,
+              mechanicLocation.lng,
+              acceptedRequest.lat,
+              acceptedRequest.lng,
+            );
           }
         }
       })
@@ -146,562 +158,627 @@ const MechanicDashboardMap = () => {
   // };
 
   const respondToRequest = async (request, action) => {
-  try {
-    const res = await fetchWithAuth(`${API_BASE}/Requesthelp/respond-request/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        breakdown_id: request.id,
-        action: action,
-      }),
-    });
+    try {
+      const res = await fetchWithAuth(
+        `${API_BASE}/Requesthelp/respond-request/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            breakdown_id: request.id,
+            action: action,
+          }),
+        },
+      );
 
-    if (!res || !res.ok) {
-      throw new Error("Failed to update request");
-    }
-
-    if (action === "accept") {
-      setActiveRequest(request);
-      // �️ Fetch route to user
-      if (mechanicLocation) {
-        fetchRoute(mechanicLocation.lat, mechanicLocation.lng, request.lat, request.lng);
+      if (!res || !res.ok) {
+        throw new Error("Failed to update request");
       }
-    } else if (action === "reject") {
-      setRequests((prev) => prev.filter((r) => r.id !== request.id));
+
+      if (action === "accept") {
+        setActiveRequest(request);
+        // �️ Fetch route to user
+        if (mechanicLocation) {
+          fetchRoute(
+            mechanicLocation.lat,
+            mechanicLocation.lng,
+            request.lat,
+            request.lng,
+          );
+        }
+      } else if (action === "reject") {
+        setRequests((prev) => prev.filter((r) => r.id !== request.id));
+      }
+    } catch (err) {
+      alert("Failed to update request");
+      console.error(err);
     }
-  } catch (err) {
-    alert("Failed to update request");
-    console.error(err);
-  }
-};
+  };
 
   // const openChat = (id) => navigate(`/mech/chat/${id}`);
 
   const markAsCompleted = async (request) => {
-  try {
-    const res = await fetchWithAuth(`${API_BASE}/Requesthelp/respond-request/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        breakdown_id: request.id,
-        action: "completed",
-      }),
-    });
+    try {
+      const res = await fetchWithAuth(
+        `${API_BASE}/Requesthelp/respond-request/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            breakdown_id: request.id,
+            action: "completed",
+          }),
+        },
+      );
 
-    if (!res || !res.ok) {
-      throw new Error("Failed to complete request");
+      if (!res || !res.ok) {
+        throw new Error("Failed to complete request");
+      }
+
+      // 🔥 Remove completed request from map and clear route
+      setRequests((prev) => prev.filter((r) => r.id !== request.id));
+      setActiveRequest(null);
+      setRoute(null);
+      alert("Work completed successfully");
+    } catch (err) {
+      alert("Failed to complete request");
+      console.error(err);
     }
-
-    // 🔥 Remove completed request from map and clear route
-    setRequests((prev) => prev.filter((r) => r.id !== request.id));
-    setActiveRequest(null);
-    setRoute(null);
-    alert("Work completed successfully");
-  } catch (err) {
-    alert("Failed to complete request");
-    console.error(err);
-  }
-};
-
-
+  };
 
   const toggleOnlineStatus = async () => {
     try {
-      const res = await fetchWithAuth(`${API_BASE}/Requesthelp/mechanic/toggle-online/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const res = await fetchWithAuth(
+        `${API_BASE}/Requesthelp/mechanic/toggle-online/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
         },
-      });
+      );
 
       if (!res || !res.ok) {
         throw new Error("Failed to toggle status");
       }
 
       const data = await res.json();
-      setProfile(prev => ({ ...prev, is_online: data.is_online }));
+      setProfile((prev) => ({ ...prev, is_online: data.is_online }));
     } catch (err) {
       alert("Failed to toggle online status");
       console.error(err);
     }
   };
 
-
-
   if (loading) return <p style={{ padding: "20px" }}>Loading map...</p>;
   if (!mechanicLocation)
-    return <p style={{ padding: "20px" }}>Set your location first.</p> ;
-  
-  
-//   return (
-//     <div style={{ display: "flex", height: "100vh", width: "100%" }}>
-//       {/* 🗺️ MAP SECTION (UNCHANGED) */}
-//       <div style={{ flex: 3 }}>
-//         <MapContainer
-//           center={[mechanicLocation.lat, mechanicLocation.lng]}
-//           zoom={14}
-//           style={{ height: "100%", width: "100%" }}
-//         >
-//           <TileLayer
-//             attribution="&copy; OpenStreetMap contributors"
-//             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-//           />
+    return <p style={{ padding: "20px" }}>Set your location first.</p>;
 
-//           {/* Mechanic Location */}
-//           <Marker
-//             position={[mechanicLocation.lat, mechanicLocation.lng]}
-//             icon={mechanicIcon}
-//           >
-//             <Popup>
-//               <b>Your Shop Location</b>
-//             </Popup>
-//           </Marker>
+  //   return (
+  //     <div style={{ display: "flex", height: "100vh", width: "100%" }}>
+  //       {/* 🗺️ MAP SECTION (UNCHANGED) */}
+  //       <div style={{ flex: 3 }}>
+  //         <MapContainer
+  //           center={[mechanicLocation.lat, mechanicLocation.lng]}
+  //           zoom={14}
+  //           style={{ height: "100%", width: "100%" }}
+  //         >
+  //           <TileLayer
+  //             attribution="&copy; OpenStreetMap contributors"
+  //             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+  //           />
 
-//           {/* User Requests */}
-//           {requests.map((req) => (
-//             <Marker
-//               key={req.id}
-//               position={[req.lat, req.lng]}
-//               icon={userIcon}
-//             >
-//               <Popup>
-//                 <b>Vehicle:</b> {req.vehicle}
-//                 <br />
-//                 <b>Problem:</b> {req.problem}
-//               </Popup>
-//             </Marker>
-//           ))}
-//         </MapContainer>
-//       </div>
+  //           {/* Mechanic Location */}
+  //           <Marker
+  //             position={[mechanicLocation.lat, mechanicLocation.lng]}
+  //             icon={mechanicIcon}
+  //           >
+  //             <Popup>
+  //               <b>Your Shop Location</b>
+  //             </Popup>
+  //           </Marker>
 
-//       {/* 📦 RIGHT SIDE REQUEST CARDS (ADDED) */}
-//       {/* <div
-//         style={{
-//           flex: 1,
-//           padding: "16px",
-//           overflowY: "auto",
-//           background: "#f8fafc",
-//           borderLeft: "1px solid #e5e7eb",
-//         }}
-//       >
-//         <h3>Incoming Requests</h3>
+  //           {/* User Requests */}
+  //           {requests.map((req) => (
+  //             <Marker
+  //               key={req.id}
+  //               position={[req.lat, req.lng]}
+  //               icon={userIcon}
+  //             >
+  //               <Popup>
+  //                 <b>Vehicle:</b> {req.vehicle}
+  //                 <br />
+  //                 <b>Problem:</b> {req.problem}
+  //               </Popup>
+  //             </Marker>
+  //           ))}
+  //         </MapContainer>
+  //       </div>
 
-//         {requests.length === 0 && <p>No new requests</p>}
+  //       {/* 📦 RIGHT SIDE REQUEST CARDS (ADDED) */}
+  //       {/* <div
+  //         style={{
+  //           flex: 1,
+  //           padding: "16px",
+  //           overflowY: "auto",
+  //           background: "#f8fafc",
+  //           borderLeft: "1px solid #e5e7eb",
+  //         }}
+  //       >
+  //         <h3>Incoming Requests</h3>
 
-//         {requests.map((req) => (
-//           <div
-//             key={req.id}
-//             style={{
-//               background: "#fff",
-//               padding: "12px",
-//               borderRadius: "10px",
-//               boxShadow: "0 0 6px rgba(0,0,0,0.1)",
-//               marginBottom: "12px",
-//             }}
-//           >
-//             <p><b>Vehicle:</b> {req.vehicle}</p>
-//             <p><b>Problem:</b> {req.problem}</p>
-//             <p><b>Contact:</b> {req.contact}</p>
+  //         {requests.length === 0 && <p>No new requests</p>}
 
-//             <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-//               <button
-//                 onClick={() => respondToRequest(req.id, "accept")}
-//                 style={{
-//                   flex: 1,
-//                   background: "#16a34a",
-//                   color: "#fff",
-//                   border: "none",
-//                   padding: "8px",
-//                   borderRadius: "6px",
-//                   cursor: "pointer",
-//                 }}
-//               >
-//                 Accept
-//               </button>
+  //         {requests.map((req) => (
+  //           <div
+  //             key={req.id}
+  //             style={{
+  //               background: "#fff",
+  //               padding: "12px",
+  //               borderRadius: "10px",
+  //               boxShadow: "0 0 6px rgba(0,0,0,0.1)",
+  //               marginBottom: "12px",
+  //             }}
+  //           >
+  //             <p><b>Vehicle:</b> {req.vehicle}</p>
+  //             <p><b>Problem:</b> {req.problem}</p>
+  //             <p><b>Contact:</b> {req.contact}</p>
 
-//               <button
-//                 onClick={() => respondToRequest(req.id, "reject")}
-//                 style={{
-//                   flex: 1,
-//                   background: "#dc2626",
-//                   color: "#fff",
-//                   border: "none",
-//                   padding: "8px",
-//                   borderRadius: "6px",
-//                   cursor: "pointer",
-//                 }}
-//               >
-//                 Reject
-//               </button>
-//             </div>
-//           </div>
-//         ))}
-//       </div> */}
-//       <h3>{activeRequest ? "Active Work" : "Incoming Requests"}</h3>
+  //             <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+  //               <button
+  //                 onClick={() => respondToRequest(req.id, "accept")}
+  //                 style={{
+  //                   flex: 1,
+  //                   background: "#16a34a",
+  //                   color: "#fff",
+  //                   border: "none",
+  //                   padding: "8px",
+  //                   borderRadius: "6px",
+  //                   cursor: "pointer",
+  //                 }}
+  //               >
+  //                 Accept
+  //               </button>
 
-// {/* 🟢 ACTIVE USER CARD */}
-// {activeRequest && (
-//   <div
-//     style={{
-//       background: "#fff",
-//       padding: "14px",
-//       borderRadius: "12px",
-//       boxShadow: "0 0 10px rgba(0,0,0,0.12)",
-//     }}
-//   >
-//     <p><b>Vehicle:</b> {activeRequest.vehicle}</p>
-//     <p><b>Problem:</b> {activeRequest.problem}</p>
-//     <p><b>Customer:</b> {activeRequest.user_name}</p>
-//     <p><b>Contact:</b> {activeRequest.contact}</p>
+  //               <button
+  //                 onClick={() => respondToRequest(req.id, "reject")}
+  //                 style={{
+  //                   flex: 1,
+  //                   background: "#dc2626",
+  //                   color: "#fff",
+  //                   border: "none",
+  //                   padding: "8px",
+  //                   borderRadius: "6px",
+  //                   cursor: "pointer",
+  //                 }}
+  //               >
+  //                 Reject
+  //               </button>
+  //             </div>
+  //           </div>
+  //         ))}
+  //       </div> */}
+  //       <h3>{activeRequest ? "Active Work" : "Incoming Requests"}</h3>
 
-//     <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
-//       <a
-//         href={`tel:${activeRequest.contact}`}
-//         style={{
-//           flex: 1,
-//           textAlign: "center",
-//           background: "#2563eb",
-//           color: "#fff",
-//           padding: "8px",
-//           borderRadius: "6px",
-//           textDecoration: "none",
-//         }}
-//       >
-//         Call
-//       </a>
+  // {/* 🟢 ACTIVE USER CARD */}
+  // {activeRequest && (
+  //   <div
+  //     style={{
+  //       background: "#fff",
+  //       padding: "14px",
+  //       borderRadius: "12px",
+  //       boxShadow: "0 0 10px rgba(0,0,0,0.12)",
+  //     }}
+  //   >
+  //     <p><b>Vehicle:</b> {activeRequest.vehicle}</p>
+  //     <p><b>Problem:</b> {activeRequest.problem}</p>
+  //     <p><b>Customer:</b> {activeRequest.user_name}</p>
+  //     <p><b>Contact:</b> {activeRequest.contact}</p>
 
-//       <button
-//         // onClick={() => alert("Chat feature coming soon")}
-//         onClick={() => activeRequest?.id ? navigate(`/mechanic/dashboard/chat/${activeRequest.id}`) : alert('No active request') }
-//         style={{
-//           flex: 1,
-//           background: "#9333ea",
-//           color: "#fff",
-//           border: "none",
-//           padding: "8px",
-//           borderRadius: "6px",
-//         }}
-//       >
-//         Chat
-//       </button>
-//     </div>
+  //     <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+  //       <a
+  //         href={`tel:${activeRequest.contact}`}
+  //         style={{
+  //           flex: 1,
+  //           textAlign: "center",
+  //           background: "#2563eb",
+  //           color: "#fff",
+  //           padding: "8px",
+  //           borderRadius: "6px",
+  //           textDecoration: "none",
+  //         }}
+  //       >
+  //         Call
+  //       </a>
 
-//     <button
-//       onClick={() => markAsCompleted(activeRequest)}
-//       style={{
-//         marginTop: "12px",
-//         width: "100%",
-//         background: "#16a34a",
-//         color: "#fff",
-//         border: "none",
-//         padding: "10px",
-//         borderRadius: "8px",
-//         fontWeight: "bold",
-//       }}
-//     >
-//       Mark as Completed
-//     </button>
-//   </div>
-// )}
+  //       <button
+  //         // onClick={() => alert("Chat feature coming soon")}
+  //         onClick={() => activeRequest?.id ? navigate(`/mechanic/dashboard/chat/${activeRequest.id}`) : alert('No active request') }
+  //         style={{
+  //           flex: 1,
+  //           background: "#9333ea",
+  //           color: "#fff",
+  //           border: "none",
+  //           padding: "8px",
+  //           borderRadius: "6px",
+  //         }}
+  //       >
+  //         Chat
+  //       </button>
+  //     </div>
 
-// {/* 🔴 INCOMING REQUESTS */}
-// {!activeRequest && requests.length === 0 && <p>No new requests</p>}
+  //     <button
+  //       onClick={() => markAsCompleted(activeRequest)}
+  //       style={{
+  //         marginTop: "12px",
+  //         width: "100%",
+  //         background: "#16a34a",
+  //         color: "#fff",
+  //         border: "none",
+  //         padding: "10px",
+  //         borderRadius: "8px",
+  //         fontWeight: "bold",
+  //       }}
+  //     >
+  //       Mark as Completed
+  //     </button>
+  //   </div>
+  // )}
 
-// {!activeRequest &&
-//   requests.map((req) => (
-//     <div
-//       key={req.id}
-//       style={{
-//         background: "#fff",
-//         padding: "12px",
-//         borderRadius: "10px",
-//         boxShadow: "0 0 6px rgba(0,0,0,0.1)",
-//         marginBottom: "12px",
-//       }}
-//     >
-//       <p><b>Vehicle:</b> {req.vehicle}</p>
-//       <p><b>Problem:</b> {req.problem}</p>
-//       <p><b>Contact:</b> {req.contact}</p>
+  // {/* 🔴 INCOMING REQUESTS */}
+  // {!activeRequest && requests.length === 0 && <p>No new requests</p>}
 
-//       <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-//         <button
-//           onClick={() => respondToRequest(req, "accept")}
-//           style={{
-//             flex: 1,
-//             background: "#16a34a",
-//             color: "#fff",
-//             border: "none",
-//             padding: "8px",
-//             borderRadius: "6px",
-//           }}
-//         >
-//           Accept
-//         </button>
+  // {!activeRequest &&
+  //   requests.map((req) => (
+  //     <div
+  //       key={req.id}
+  //       style={{
+  //         background: "#fff",
+  //         padding: "12px",
+  //         borderRadius: "10px",
+  //         boxShadow: "0 0 6px rgba(0,0,0,0.1)",
+  //         marginBottom: "12px",
+  //       }}
+  //     >
+  //       <p><b>Vehicle:</b> {req.vehicle}</p>
+  //       <p><b>Problem:</b> {req.problem}</p>
+  //       <p><b>Contact:</b> {req.contact}</p>
 
-//         <button
-//           onClick={() => respondToRequest(req, "reject")}
-//           style={{
-//             flex: 1,
-//             background: "#dc2626",
-//             color: "#fff",
-//             border: "none",
-//             padding: "8px",
-//             borderRadius: "6px",
-//           }}
-//         >
-//           Reject
-//         </button>
-//       </div>
-//     </div>
-//   ))}
+  //       <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+  //         <button
+  //           onClick={() => respondToRequest(req, "accept")}
+  //           style={{
+  //             flex: 1,
+  //             background: "#16a34a",
+  //             color: "#fff",
+  //             border: "none",
+  //             padding: "8px",
+  //             borderRadius: "6px",
+  //           }}
+  //         >
+  //           Accept
+  //         </button>
 
-//     </div>
-//   );
+  //         <button
+  //           onClick={() => respondToRequest(req, "reject")}
+  //           style={{
+  //             flex: 1,
+  //             background: "#dc2626",
+  //             color: "#fff",
+  //             border: "none",
+  //             padding: "8px",
+  //             borderRadius: "6px",
+  //           }}
+  //         >
+  //           Reject
+  //         </button>
+  //       </div>
+  //     </div>
+  //   ))}
 
-return (
-  <div style={{ display: "flex", height: "100vh", width: "100%" }}>
+  //     </div>
+  //   );
 
-    {/* 🗺️ MAP SECTION */}
-    <div style={{ flex: 3 }}>
-      <MapContainer
-        center={[mechanicLocation.lat, mechanicLocation.lng]}
-        zoom={14}
-        style={{ height: "100%", width: "100%" }}
-      >
-        <TileLayer
-          attribution="&copy; OpenStreetMap contributors"
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-
-        <Marker
-          position={[mechanicLocation.lat, mechanicLocation.lng]}
-          icon={mechanicIcon}
+  return (
+    <div style={{ display: "flex", height: "100vh", width: "100%" }}>
+      {/* 🗺️ MAP SECTION */}
+      <div style={{ flex: 3 }}>
+        <MapContainer
+          center={[mechanicLocation.lat, mechanicLocation.lng]}
+          zoom={14}
+          style={{ height: "100%", width: "100%" }}
         >
-          <Popup><b>Your Shop Location</b></Popup>
-        </Marker>
-
-        {/* 🛣️ Route to accepted user */}
-        {route && (
-          <Polyline
-            positions={route}
-            color="#2563eb"
-            weight={3}
-            opacity={0.8}
-            dashArray="5, 5"
+          <TileLayer
+            attribution="&copy; OpenStreetMap contributors"
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-        )}
 
-        {requests.map((req) => (
-          <Marker 
-            key={req.id} 
-            position={[req.lat, req.lng]} 
-            icon={activeRequest?.id === req.id ? acceptedIcon : userIcon}
+          <Marker
+            position={[mechanicLocation.lat, mechanicLocation.lng]}
+            icon={mechanicIcon}
           >
             <Popup>
-              <b>Vehicle:</b> {req.vehicle}<br />
-              <b>Problem:</b> {req.problem}
-              <br />
-              {activeRequest?.id === req.id && <b style={{ color: "blue" }}>✓ Accepted</b>}
+              <b>Your Shop Location</b>
             </Popup>
           </Marker>
-        ))}
-      </MapContainer>
-    </div>
 
-    {/* 📦 RIGHT SIDEBAR (THIS WAS MISSING) */}
-    <div
-      style={{
-        flex: 1,
-        padding: "16px",
-        overflowY: "auto",
-        background: "#f8fafc",
-        borderLeft: "1px solid #e5e7eb",
-      }}
-    >
-      {/* Your Status Card */}
-      {profile && (
-        <div style={{
-          background: "#fff",
+          {/* 🛣️ Route to accepted user */}
+          {route && (
+            <Polyline
+              positions={route}
+              color="#2563eb"
+              weight={3}
+              opacity={0.8}
+              dashArray="5, 5"
+            />
+          )}
+
+          {requests.map((req) => (
+            <Marker
+              key={req.id}
+              position={[req.lat, req.lng]}
+              icon={activeRequest?.id === req.id ? acceptedIcon : userIcon}
+            >
+              <Popup>
+                <b>Vehicle:</b> {req.vehicle}
+                <br />
+                <b>Problem:</b> {req.problem}
+                <br />
+                {activeRequest?.id === req.id && (
+                  <b style={{ color: "blue" }}>✓ Accepted</b>
+                )}
+              </Popup>
+            </Marker>
+          ))}
+        </MapContainer>
+      </div>
+
+      {/* 📦 RIGHT SIDEBAR (THIS WAS MISSING) */}
+      <div
+        style={{
+          flex: 1,
           padding: "16px",
-          borderRadius: "12px",
-          boxShadow: "0 0 10px rgba(0,0,0,0.12)",
-          marginBottom: "16px",
-        }}>
-          <h4>Your Status</h4>
-          <div style={{ display: "flex", alignItems: "center", marginBottom: "12px" }}>
-            <span>Online Status:</span>
-            <label style={{ marginLeft: "10px", position: "relative", display: "inline-block", width: "50px", height: "24px" }}>
-              <input
-                type="checkbox"
-                checked={profile.is_online}
-                onChange={toggleOnlineStatus}
-                style={{ opacity: 0, width: 0, height: 0 }}
-              />
-              <span style={{
-                position: "absolute",
-                cursor: "pointer",
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                backgroundColor: profile.is_online ? "#16a34a" : "#ccc",
-                transition: ".4s",
-                borderRadius: "24px",
-              }}>
-                <span style={{
-                  position: "absolute",
-                  height: "18px",
-                  width: "18px",
-                  left: profile.is_online ? "28px" : "3px",
-                  bottom: "3px",
-                  backgroundColor: "white",
-                  transition: ".4s",
-                  borderRadius: "50%",
-                }}></span>
-              </span>
-            </label>
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <div style={{ textAlign: "center", flex: 1 }}>
-              <p style={{ fontSize: "18px", fontWeight: "bold" }}>{profile.jobs_today}</p>
-              <p>Jobs Today</p>
-            </div>
-            <div style={{ textAlign: "center", flex: 1 }}>
-              <p style={{ fontSize: "18px", fontWeight: "bold" }}>₹{profile.today_earnings}</p>
-              <p>Earnings</p>
-            </div>
-            <div style={{ textAlign: "center", flex: 1 }}>
-              <p style={{ fontSize: "18px", fontWeight: "bold" }}>{profile.rating}/5</p>
-              <p>Rating</p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <h3>{activeRequest ? "Active Work" : (profile && profile.is_online ? "Incoming Requests" : "Offline")}</h3>
-
-      {/* 🟢 ACTIVE REQUEST */}
-      {activeRequest && (
-        <div style={{
-          background: "#fff",
-          padding: "14px",
-          borderRadius: "12px",
-          boxShadow: "0 0 10px rgba(0,0,0,0.12)",
-        }}>
-          <p><b>Vehicle:</b> {activeRequest.vehicle}</p>
-          <p><b>Problem:</b> {activeRequest.problem}</p>
-          <p><b>Customer:</b> {activeRequest.user_name}</p>
-          <p><b>Contact:</b> {activeRequest.contact}</p>
-
-          <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
-            <a
-              href={`tel:${activeRequest.contact}`}
-              style={{
-                flex: 1,
-                textAlign: "center",
-                background: "#2563eb",
-                color: "#fff",
-                padding: "8px",
-                borderRadius: "6px",
-                textDecoration: "none",
-              }}
-            >
-              Call
-            </a>
-
-            <button
-              onClick={() =>
-                navigate(`/mechanic/dashboard/chat/${activeRequest.id}`)
-              }
-              style={{
-                flex: 1,
-                background: "#9333ea",
-                color: "#fff",
-                border: "none",
-                padding: "8px",
-                borderRadius: "6px",
-              }}
-            >
-              Chat
-            </button>
-          </div>
-
-          <button
-            onClick={() => markAsCompleted(activeRequest)}
+          overflowY: "auto",
+          background: "#f8fafc",
+          borderLeft: "1px solid #e5e7eb",
+        }}
+      >
+        {/* Your Status Card */}
+        {profile && (
+          <div
             style={{
-              marginTop: "12px",
-              width: "100%",
-              background: "#16a34a",
-              color: "#fff",
-              border: "none",
-              padding: "10px",
-              borderRadius: "8px",
-              fontWeight: "bold",
+              background: "#fff",
+              padding: "16px",
+              borderRadius: "12px",
+              boxShadow: "0 0 10px rgba(0,0,0,0.12)",
+              marginBottom: "16px",
             }}
           >
-            Mark as Completed
-          </button>
-        </div>
-      )}
-
-      {/* 🔴 INCOMING REQUESTS */}
-      {profile && profile.is_online && !activeRequest && requests.length === 0 && <p>No new requests</p>}
-
-      {profile && profile.is_online && !activeRequest && requests.map((req) => (
-        <div
-          key={req.id}
-          style={{
-            background: "#fff",
-            padding: "12px",
-            borderRadius: "10px",
-            boxShadow: "0 0 6px rgba(0,0,0,0.1)",
-            marginBottom: "12px",
-          }}
-        >
-          <p><b>Vehicle:</b> {req.vehicle}</p>
-          <p><b>Problem:</b> {req.problem}</p>
-          <p><b>Contact:</b> {req.contact}</p>
-
-          <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
-            <button
-              onClick={() => respondToRequest(req, "accept")}
+            <h4>Your Status</h4>
+            <div
               style={{
-                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                marginBottom: "12px",
+              }}
+            >
+              <span>Online Status:</span>
+              <label
+                style={{
+                  marginLeft: "10px",
+                  position: "relative",
+                  display: "inline-block",
+                  width: "50px",
+                  height: "24px",
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={profile.is_online}
+                  onChange={toggleOnlineStatus}
+                  style={{ opacity: 0, width: 0, height: 0 }}
+                />
+                <span
+                  style={{
+                    position: "absolute",
+                    cursor: "pointer",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: profile.is_online ? "#16a34a" : "#ccc",
+                    transition: ".4s",
+                    borderRadius: "24px",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      height: "18px",
+                      width: "18px",
+                      left: profile.is_online ? "28px" : "3px",
+                      bottom: "3px",
+                      backgroundColor: "white",
+                      transition: ".4s",
+                      borderRadius: "50%",
+                    }}
+                  ></span>
+                </span>
+              </label>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <div style={{ textAlign: "center", flex: 1 }}>
+                <p style={{ fontSize: "18px", fontWeight: "bold" }}>
+                  {profile.jobs_today}
+                </p>
+                <p>Jobs Today</p>
+              </div>
+              <div style={{ textAlign: "center", flex: 1 }}>
+                <p style={{ fontSize: "18px", fontWeight: "bold" }}>
+                  ₹{profile.today_earnings}
+                </p>
+                <p>Earnings</p>
+              </div>
+              <div style={{ textAlign: "center", flex: 1 }}>
+                <p style={{ fontSize: "18px", fontWeight: "bold" }}>
+                  {profile.rating}/5
+                </p>
+                <p>Rating</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <h3>
+          {activeRequest
+            ? "Active Work"
+            : profile && profile.is_online
+              ? "Incoming Requests"
+              : "Offline"}
+        </h3>
+
+        {/* 🟢 ACTIVE REQUEST */}
+        {activeRequest && (
+          <div
+            style={{
+              background: "#fff",
+              padding: "14px",
+              borderRadius: "12px",
+              boxShadow: "0 0 10px rgba(0,0,0,0.12)",
+            }}
+          >
+            <p>
+              <b>Vehicle:</b> {activeRequest.vehicle}
+            </p>
+            <p>
+              <b>Problem:</b> {activeRequest.problem}
+            </p>
+            <p>
+              <b>Customer:</b> {activeRequest.user_name}
+            </p>
+            <p>
+              <b>Contact:</b> {activeRequest.contact}
+            </p>
+
+            <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
+              <a
+                href={`tel:${activeRequest.contact}`}
+                style={{
+                  flex: 1,
+                  textAlign: "center",
+                  background: "#2563eb",
+                  color: "#fff",
+                  padding: "8px",
+                  borderRadius: "6px",
+                  textDecoration: "none",
+                }}
+              >
+                Call
+              </a>
+
+              <button
+                onClick={() =>
+                  navigate(`/mechanic/dashboard/chat/${activeRequest.id}`)
+                }
+                style={{
+                  flex: 1,
+                  background: "#9333ea",
+                  color: "#fff",
+                  border: "none",
+                  padding: "8px",
+                  borderRadius: "6px",
+                }}
+              >
+                Chat
+              </button>
+            </div>
+
+            <button
+              onClick={() => markAsCompleted(activeRequest)}
+              style={{
+                marginTop: "12px",
+                width: "100%",
                 background: "#16a34a",
                 color: "#fff",
                 border: "none",
-                padding: "8px",
-                borderRadius: "6px",
+                padding: "10px",
+                borderRadius: "8px",
+                fontWeight: "bold",
               }}
             >
-              Accept
-            </button>
-
-            <button
-              onClick={() => respondToRequest(req, "reject")}
-              style={{
-                flex: 1,
-                background: "#dc2626",
-                color: "#fff",
-                border: "none",
-                padding: "8px",
-                borderRadius: "6px",
-              }}
-            >
-              Reject
+              Mark as Completed
             </button>
           </div>
-        </div>
-      ))}
+        )}
+
+        {/* 🔴 INCOMING REQUESTS */}
+        {profile &&
+          profile.is_online &&
+          !activeRequest &&
+          requests.length === 0 && <p>No new requests</p>}
+
+        {profile &&
+          profile.is_online &&
+          !activeRequest &&
+          requests.map((req) => (
+            <div
+              key={req.id}
+              style={{
+                background: "#fff",
+                padding: "12px",
+                borderRadius: "10px",
+                boxShadow: "0 0 6px rgba(0,0,0,0.1)",
+                marginBottom: "12px",
+              }}
+            >
+              <p>
+                <b>Vehicle:</b> {req.vehicle}
+              </p>
+              <p>
+                <b>Problem:</b> {req.problem}
+              </p>
+              <p>
+                <b>Contact:</b> {req.contact}
+              </p>
+
+              <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+                <button
+                  onClick={() => respondToRequest(req, "accept")}
+                  style={{
+                    flex: 1,
+                    background: "#16a34a",
+                    color: "#fff",
+                    border: "none",
+                    padding: "8px",
+                    borderRadius: "6px",
+                  }}
+                >
+                  Accept
+                </button>
+
+                <button
+                  onClick={() => respondToRequest(req, "reject")}
+                  style={{
+                    flex: 1,
+                    background: "#dc2626",
+                    color: "#fff",
+                    border: "none",
+                    padding: "8px",
+                    borderRadius: "6px",
+                  }}
+                >
+                  Reject
+                </button>
+              </div>
+            </div>
+          ))}
+      </div>
     </div>
-  </div>
-);
-
-
+  );
 };
 
 export default MechanicDashboardMap;

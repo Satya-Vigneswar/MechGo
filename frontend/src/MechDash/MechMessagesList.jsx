@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+const API_BASE = process.env.REACT_APP_API_BASE;
+// const API_BASE = "http://127.0.0.1:8000";
+
 const MechMessagesList = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const API_BASE = "http://127.0.0.1:8000";
 
   useEffect(() => {
     fetch(`${API_BASE}/Requesthelp/mechanic/requests/`, {
@@ -16,7 +18,7 @@ const MechMessagesList = () => {
       .then((res) => {
         if (!res.ok) {
           if (res.status === 401) {
-            navigate('/Login');
+            navigate("/Login");
             return;
           }
           throw new Error("Failed to fetch requests");
@@ -50,9 +52,15 @@ const MechMessagesList = () => {
             marginBottom: "12px",
           }}
         >
-          <p><b>Vehicle:</b> {req.vehicle_type}</p>
-          <p><b>Problem:</b> {req.problem}</p>
-          <p><b>Status:</b> {req.status}</p>
+          <p>
+            <b>Vehicle:</b> {req.vehicle_type}
+          </p>
+          <p>
+            <b>Problem:</b> {req.problem}
+          </p>
+          <p>
+            <b>Status:</b> {req.status}
+          </p>
           <button
             onClick={() => navigate(`/mechanic/dashboard/chat/${req.id}`)}
             style={{
