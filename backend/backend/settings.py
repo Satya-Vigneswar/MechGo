@@ -25,7 +25,11 @@ SECRET_KEY = 'django-insecure-qe570xqzt%=fgfyuk=r*-omja*i9enr!^xrjyl@uyy4pza#40q
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ['*']
+# ALLOWED_HOSTS = ['*']
+
+ALLOWED_HOSTS = [
+    ".onrender.com",
+]
 
 
 # Application definition
@@ -64,6 +68,10 @@ MIDDLEWARE = [
 ]
 
 CORS_ORIGIN_ALLOW_ALL = True
+
+# CORS_ALLOWED_ORIGINS = [
+#     "https://your-mechgo.netlify.app",
+# ]
 
 ROOT_URLCONF = 'backend.urls'
 
